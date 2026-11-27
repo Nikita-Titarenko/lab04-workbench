@@ -1,0 +1,13 @@
+{
+  "index": 30,
+  "sequence_label": "apply_ingredient_match_db@7",
+  "event": {
+    "t": 47.71,
+    "author": "recipe_team",
+    "node": "apply_ingredient_match_db@7",
+    "label": "apply_ingredient_match_db@7",
+    "route": "invalid",
+    "kind": "event",
+    "text": ""
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "index": 39,
+  "sequence_label": "recipe_drafter@10",
+  "event": {
+    "t": 57.68,
+    "author": "recipe_drafter",
+    "node": "recipe_drafter@10",
+    "label": "recipe_drafter@10",
+    "route": null,
+    "kind": "llm",
+    "text": "{\"title\": \"Запечений лосось у соєвому соусі\", \"description\": \"Ніжний та соковитий лосось, запечений у пікантному соєвому соусі з делікатним солодкуватим смаком. Страва чудово підійде як для святкового столу, так і для легкої вечері.\", \"ingredients\": [{\"id\": null, \"name\": \"лосось\", \"quantity\": 500, \"",
+    "llm_call_id": 19,
+    "tokens": 1948
+  }
+}

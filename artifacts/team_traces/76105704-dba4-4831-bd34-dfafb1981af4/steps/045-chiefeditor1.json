@@ -1,0 +1,15 @@
+{
+  "index": 45,
+  "sequence_label": "chief_editor@1",
+  "event": {
+    "t": 79.45,
+    "author": "chief_editor",
+    "node": "chief_editor@1",
+    "label": "chief_editor@1",
+    "route": null,
+    "kind": "llm",
+    "text": "{\n  \"route\": \"done\",\n  \"approved\": true,\n  \"revision_notes\": []\n}",
+    "llm_call_id": 23,
+    "tokens": 4442
+  }
+}

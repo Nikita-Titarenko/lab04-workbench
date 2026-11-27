@@ -1,0 +1,34 @@
+.rb-card {
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 16px;
+    background: linear-gradient(180deg, var(--panel) 0%, var(--panel-2) 100%);
+    margin-bottom: 14px;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.28);
+}
+
+.rb-title {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 4px;
+    color: var(--text);
+}
+
+.rb-muted {
+    color: var(--muted);
+}
+
+.rb-panel-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text);
+}
+
+.rb-chip {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: #111722;
+}

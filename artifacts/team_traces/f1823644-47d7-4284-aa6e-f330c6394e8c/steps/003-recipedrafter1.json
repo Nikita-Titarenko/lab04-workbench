@@ -1,0 +1,15 @@
+{
+  "index": 3,
+  "sequence_label": "recipe_drafter@1",
+  "event": {
+    "t": 11.04,
+    "author": "recipe_drafter",
+    "node": "recipe_drafter@1",
+    "label": "recipe_drafter@1",
+    "route": null,
+    "kind": "llm",
+    "text": "{\n  \"title\": \"Торт Поєднання Наполеону та Джоконди\",\n  \"description\": \"Неймовірний авторський десерт, який поєднує в собі крихкі листкові коржі наполеону, ніжний заварний крем та вишуканий мигдалевий бісквіт джоконда.\",\n  \"ingredients\": [],\n  \"steps\": [\n    \"Для приготування мигдалевого бісквіта джо",
+    "llm_call_id": 1,
+    "tokens": 2052
+  }
+}

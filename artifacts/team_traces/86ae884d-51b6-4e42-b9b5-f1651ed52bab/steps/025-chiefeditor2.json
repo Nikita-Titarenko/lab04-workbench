@@ -1,0 +1,15 @@
+{
+  "index": 25,
+  "sequence_label": "chief_editor@2",
+  "event": {
+    "t": 72.44,
+    "author": "chief_editor",
+    "node": "chief_editor@2",
+    "label": "chief_editor@2",
+    "route": null,
+    "kind": "llm",
+    "text": "{\n  \"route\": \"revise\",\n  \"approved\": false,\n  \"revision_notes\": [\n    \"CODE=REALISM_MISSING_INGREDIENT; SOURCE=quality_report.issues[0]; PROBLEM=У списку інгредієнтів відсутні 2 яйця, які згадуються в кроці 4 для заварного крему.; ACTION=Додайте яйця для крему до списку інгредієнтів.\",\n    \"CODE=REA",
+    "llm_call_id": 14,
+    "tokens": 9389
+  }
+}

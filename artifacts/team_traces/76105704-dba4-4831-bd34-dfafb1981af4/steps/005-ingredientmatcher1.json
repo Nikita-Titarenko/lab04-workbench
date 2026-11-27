@@ -1,0 +1,15 @@
+{
+  "index": 5,
+  "sequence_label": "ingredient_matcher@1",
+  "event": {
+    "t": 18.78,
+    "author": "ingredient_matcher",
+    "node": "ingredient_matcher@1",
+    "label": "ingredient_matcher@1",
+    "route": null,
+    "kind": "llm",
+    "text": "{\n  \"matched\": [],\n  \"suggestions\": [\n    {\n      \"source_name\": \"Борошно пшеничне\",\n      \"canonical_name\": \"борошно\",\n      \"parent_name\": null\n    },\n    {\n      \"source_name\": \"Вершкове масло\",\n      \"canonical_name\": \"вершкове масло\",\n      \"parent_name\": \"масло\"\n    },\n    {\n      \"source_name",
+    "llm_call_id": 2,
+    "tokens": 2463
+  }
+}

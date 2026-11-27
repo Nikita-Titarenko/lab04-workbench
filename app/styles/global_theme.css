@@ -1,0 +1,139 @@
+:root {
+    --bg-0: #0b0b0d;
+    --bg-1: #0b0b0d;
+    --panel: #151821;
+    --panel-2: #11141c;
+    --line: #2b313d;
+    --text: #ffffff;
+    --muted: #ffffff;
+    --accent: #ff7a2f;
+    --accent-2: #e05c17;
+}
+
+.stApp {
+    background: #0b0b0d;
+    color: var(--text);
+}
+
+[data-testid="stHeader"] {
+    background: #0b0b0d;
+    border-bottom: 1px solid var(--line);
+}
+
+[data-testid="stSidebar"] {
+    background: var(--panel-2);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--text);
+}
+
+.stCaption,
+[data-testid="stMarkdownContainer"] p,
+label,
+[data-testid="stMarkdownContainer"] li,
+[data-testid="stMarkdownContainer"] span,
+[data-testid="stMarkdownContainer"] div {
+    color: var(--muted);
+}
+
+[data-testid="stTextInputRootElement"] > div,
+[data-testid="stTextAreaRootElement"] > div,
+[data-testid="stNumberInputContainer"] > div {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #1c1c21;
+}
+
+[data-testid="stTextInputRootElement"] input,
+[data-testid="stTextAreaRootElement"] textarea,
+[data-testid="stNumberInputContainer"] input {
+    background: #1c1c21;
+    color: var(--text);
+}
+
+[data-testid="stTextInputRootElement"] input::placeholder,
+[data-testid="stTextAreaRootElement"] textarea::placeholder {
+    color: #7f8896;
+}
+
+.stButton > button,
+[data-testid="stFormSubmitButton"] > button,
+.stDownloadButton > button {
+    border: 1px solid #3a4353;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #1a1f2b 0%, #131822 100%);
+    color: #e7ebf3;
+    font-weight: 600;
+}
+
+.stButton > button[kind="primary"],
+[data-testid="stFormSubmitButton"] > button[kind="primary"] {
+    border: 1px solid var(--accent-2);
+    background: linear-gradient(180deg, var(--accent) 0%, var(--accent-2) 100%);
+    color: #fff8f3;
+}
+
+.stButton > button:hover,
+[data-testid="stFormSubmitButton"] > button:hover,
+.stDownloadButton > button:hover {
+    border-color: var(--accent);
+    color: #fff;
+}
+
+.rb-icon-col .stDownloadButton > button {
+    min-height: 42px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #1c1c21;
+    color: var(--text);
+    font-weight: 600;
+}
+
+.rb-icon-col [data-testid="stFileUploaderDropzone"] {
+    min-height: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.rb-icon-col [data-testid="stFileUploaderDropzoneInstructions"] {
+    display: none;
+}
+
+[data-testid="stFileUploaderDropzone"] {
+    min-height: 0;
+    padding: 0;
+}
+
+[data-testid="stFileUploaderDropzoneInstructions"],
+[data-testid="stFileUploaderFileTypeInfo"] {
+    display: none;
+}
+
+.rb-icon-col [data-testid="stBaseButton-secondary"] {
+    width: 100%;
+    min-height: 30px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #1c1c21;
+    color: var(--text);
+}
+
+[data-testid="stStatusWidget"] {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(20, 24, 33, 0.95);
+}
+
+[data-testid="stDataFrame"] {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+hr {
+    border-color: var(--line);
+}

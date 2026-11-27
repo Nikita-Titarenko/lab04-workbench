@@ -1,0 +1,13 @@
+{
+  "index": 36,
+  "sequence_label": "validate_draft_format@9",
+  "event": {
+    "t": 55.08,
+    "author": "recipe_team",
+    "node": "validate_draft_format@9",
+    "label": "validate_draft_format@9",
+    "route": "ok",
+    "kind": "event",
+    "text": ""
+  }
+}

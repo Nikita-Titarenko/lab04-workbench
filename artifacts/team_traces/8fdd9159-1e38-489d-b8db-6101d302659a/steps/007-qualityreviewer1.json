@@ -1,0 +1,15 @@
+{
+  "index": 7,
+  "sequence_label": "quality_reviewer@1",
+  "event": {
+    "t": 16.38,
+    "author": "quality_reviewer",
+    "node": "quality_reviewer@1",
+    "label": "quality_reviewer@1",
+    "route": null,
+    "kind": "llm",
+    "text": "{\"verdict\": \"good\", \"issues\": []}",
+    "llm_call_id": 3,
+    "tokens": 2056
+  }
+}

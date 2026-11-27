@@ -1,0 +1,111 @@
+[
+  {
+    "t": 0.0,
+    "author": "recipe_team",
+    "node": "validate_input@1",
+    "label": "validate_input@1",
+    "route": "ok",
+    "kind": "event",
+    "text": ""
+  },
+  {
+    "t": 2.01,
+    "author": "recipe_team",
+    "node": "retrieve_context@1",
+    "label": "retrieve_context@1",
+    "route": null,
+    "kind": "event",
+    "text": ""
+  },
+  {
+    "t": 9.12,
+    "author": "recipe_drafter",
+    "node": "recipe_drafter@1",
+    "label": "recipe_drafter@1",
+    "route": null,
+    "kind": "llm",
+    "text": "{\n  \"title\": \"Швидкий особливий український борщ з копченою грудкою\",\n  \"description\": \"Цей особливий рецепт борщу поєднує в собі традиційний багатий смак та неймовірну швидкість приготування завдяки використанню курячої копченої грудки.\",\n  \"ingredients\": [\n    {\n      \"id\": null,\n      \"name\": \"Ку",
+    "llm_call_id": 1,
+    "tokens": 2494
+  },
+  {
+    "t": 9.12,
+    "author": "recipe_team",
+    "node": "validate_draft_format@1",
+    "label": "validate_draft_format@1",
+    "route": "ok",
+    "kind": "event",
+    "text": ""
+  },
+  {
+    "t": 12.46,
+    "author": "ingredient_matcher",
+    "node": "ingredient_matcher@1",
+    "label": "ingredient_matcher@1",
+    "route": null,
+    "kind": "llm",
+    "text": "{\n  \"matched\": [\n    {\n      \"id\": 1,\n      \"name\": \"грудка\",\n      \"parent_id\": null\n    },\n    {\n      \"id\": 2,\n      \"name\": \"буряк\",\n      \"parent_id\": null\n    },\n    {\n      \"id\": 3,\n      \"name\": \"капуста\",\n      \"parent_id\": null\n    },\n    {\n      \"id\": 4,\n      \"name\": \"картопля\",\n      \"p",
+    "llm_call_id": 2,
+    "tokens": 2903
+  },
+  {
+    "t": 12.47,
+    "author": "recipe_team",
+    "node": "apply_ingredient_match_db@1",
+    "label": "apply_ingredient_match_db@1",
+    "route": "ok",
+    "kind": "event",
+    "text": ""
+  },
+  {
+    "t": 16.38,
+    "author": "quality_reviewer",
+    "node": "quality_reviewer@1",
+    "label": "quality_reviewer@1",
+    "route": null,
+    "kind": "llm",
+    "text": "{\"verdict\": \"good\", \"issues\": []}",
+    "llm_call_id": 3,
+    "tokens": 2056
+  },
+  {
+    "t": 25.9,
+    "author": "translator",
+    "node": "translator@1",
+    "label": "translator@1",
+    "route": null,
+    "kind": "llm",
+    "text": "{\"recipes\": [{\"language\": \"uk\", \"title\": \"Швидкий особливий український борщ з копченою грудкою\", \"ingredients\": [{\"id\": 183, \"name\": \"грудка\", \"quantity\": 300.0, \"unit\": \"г\", \"type\": \"main\", \"parent_id\": 182}, {\"id\": 33, \"name\": \"буряк\", \"quantity\": 2.0, \"unit\": \"шт\", \"type\": \"main\", \"parent_id\": n",
+    "llm_call_id": 4,
+    "tokens": 4820
+  },
+  {
+    "t": 29.4,
+    "author": "chief_editor",
+    "node": "chief_editor@1",
+    "label": "chief_editor@1",
+    "route": null,
+    "kind": "llm",
+    "text": "{\n  \"route\": \"done\",\n  \"approved\": true,\n  \"revision_notes\": []\n}",
+    "llm_call_id": 5,
+    "tokens": 7885
+  },
+  {
+    "t": 29.4,
+    "author": "recipe_team",
+    "node": "decision_node@1",
+    "label": "decision_node@1",
+    "route": "done",
+    "kind": "event",
+    "text": ""
+  },
+  {
+    "t": 29.4,
+    "author": "recipe_team",
+    "node": "build_report@1",
+    "label": "build_report@1",
+    "route": null,
+    "kind": "event",
+    "text": "# Звіт мультиагентної системи рецептів\n\n- Статус: approved\n- Ітерації: 1 / 3\n\n## Рецепт\n```json\n{\n  \"title\": \"Швидкий особливий український борщ з копченою грудкою\",\n  \"description\": \"Цей особливий рецепт борщу поєднує в собі традиційний багатий смак та неймовірну швидкість приготування завдяки вико"
+  }
+]

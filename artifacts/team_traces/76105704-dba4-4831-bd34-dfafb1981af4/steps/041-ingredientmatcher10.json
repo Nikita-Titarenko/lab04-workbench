@@ -1,0 +1,15 @@
+{
+  "index": 41,
+  "sequence_label": "ingredient_matcher@10",
+  "event": {
+    "t": 59.12,
+    "author": "ingredient_matcher",
+    "node": "ingredient_matcher@10",
+    "label": "ingredient_matcher@10",
+    "route": null,
+    "kind": "llm",
+    "text": "{\n  \"matched\": [\n    {\n      \"id\": 1,\n      \"name\": \"лосось\",\n      \"parent_id\": null\n    },\n    {\n      \"id\": 2,\n      \"name\": \"соєвий соус\",\n      \"parent_id\": null\n    },\n    {\n      \"id\": 3,\n      \"name\": \"цукрова пудра\",\n      \"parent_id\": null\n    }\n  ],\n  \"suggestions\": [\n    {\n      \"source_",
+    "llm_call_id": 20,
+    "tokens": 1834
+  }
+}

@@ -1,0 +1,1 @@
+"""Obsidian knowledge base and Chroma index."""

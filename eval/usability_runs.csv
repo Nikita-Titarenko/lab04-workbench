@@ -1,0 +1,10 @@
+participant_id,task_id,seconds,errors,notes
+P1,UC2,48,0, 
+P1,UC1,24,0, 
+P1,UC4,63,0, 
+P2,UC2,93,0, 
+P2,UC1,18,0, 
+P2,UC4,49,0, 
+P3,UC2,67,0, 
+P3,UC1,21,0, 
+P3,UC4,89,0, 

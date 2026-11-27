@@ -1,0 +1,15 @@
+{
+  "index": 19,
+  "sequence_label": "recipe_drafter@4",
+  "event": {
+    "t": 56.37,
+    "author": "recipe_drafter",
+    "node": "recipe_drafter@4",
+    "label": "recipe_drafter@4",
+    "route": null,
+    "kind": "llm",
+    "text": "{\n  \"title\": \"Шикарний торт Наполеон-Джоконда\",\n  \"description\": \"Цей вишуканий десерт поєднує в собі ніжність та розсипчастість класичних шарів Наполеону з повітряним мигдальним бісквітом джоконда та шовковистим заварним кремом.\",\n  \"ingredients\": [],\n  \"steps\": [\n    \"Для приготування мигдального ",
+    "llm_call_id": 10,
+    "tokens": 3197
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "index": 27,
+  "sequence_label": "recipe_drafter@7",
+  "event": {
+    "t": 44.88,
+    "author": "recipe_drafter",
+    "node": "recipe_drafter@7",
+    "label": "recipe_drafter@7",
+    "route": null,
+    "kind": "llm",
+    "text": "{\n  \"title\": \"Ніжні домашні млинці\",\n  \"description\": \"Класичні тонкі млинці, які ідеально підходять для сніданку з варенням чи сметаною. Вони готуються швидко та виходять дуже м'якими і апетитними.\",\n  \"ingredients\": [\n    {\n      \"id\": null,\n      \"name\": \"молоко\",\n      \"quantity\": 500,\n      \"un",
+    "llm_call_id": 13,
+    "tokens": 2127
+  }
+}

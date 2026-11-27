@@ -1,0 +1,984 @@
+{
+  "ingredients": [
+    {
+      "id": 1,
+      "name": "сир",
+      "parentId": null
+    },
+    {
+      "id": 2,
+      "name": "пармезан",
+      "parentId": 1
+    },
+    {
+      "id": 3,
+      "name": "картопля",
+      "parentId": null
+    },
+    {
+      "id": 4,
+      "name": "морква",
+      "parentId": null
+    },
+    {
+      "id": 5,
+      "name": "цибуля",
+      "parentId": null
+    },
+    {
+      "id": 6,
+      "name": "олія",
+      "parentId": null
+    },
+    {
+      "id": 7,
+      "name": "яйце",
+      "parentId": null
+    },
+    {
+      "id": 8,
+      "name": "молоко",
+      "parentId": null
+    },
+    {
+      "id": 9,
+      "name": "сіль",
+      "parentId": null
+    },
+    {
+      "id": 10,
+      "name": "масло",
+      "parentId": null
+    },
+    {
+      "id": 11,
+      "name": "вершкове масло",
+      "parentId": 10
+    },
+    {
+      "id": 12,
+      "name": "паста",
+      "parentId": null
+    },
+    {
+      "id": 13,
+      "name": "пенне",
+      "parentId": 12
+    },
+    {
+      "id": 14,
+      "name": "м'ясо",
+      "parentId": null
+    },
+    {
+      "id": 15,
+      "name": "курка",
+      "parentId": 14
+    },
+    {
+      "id": 16,
+      "name": "вершка",
+      "parentId": null
+    },
+    {
+      "id": 17,
+      "name": "часник",
+      "parentId": null
+    },
+    {
+      "id": 18,
+      "name": "оливкова олія",
+      "parentId": 6
+    },
+    {
+      "id": 19,
+      "name": "перець",
+      "parentId": null
+    },
+    {
+      "id": 20,
+      "name": "чорний перець",
+      "parentId": 19
+    },
+    {
+      "id": 21,
+      "name": "яловичина",
+      "parentId": null
+    },
+    {
+      "id": 22,
+      "name": "цибуля ріпчаста",
+      "parentId": 5
+    },
+    {
+      "id": 23,
+      "name": "вода",
+      "parentId": null
+    },
+    {
+      "id": 24,
+      "name": "куряче філе",
+      "parentId": null
+    },
+    {
+      "id": 25,
+      "name": "твердий сир",
+      "parentId": null
+    },
+    {
+      "id": 26,
+      "name": "спагетя",
+      "parentId": null
+    },
+    {
+      "id": 27,
+      "name": "вершки",
+      "parentId": null
+    },
+    {
+      "id": 28,
+      "name": "філе",
+      "parentId": 15
+    },
+    {
+      "id": 29,
+      "name": "полуниця",
+      "parentId": null
+    },
+    {
+      "id": 30,
+      "name": "морозиво",
+      "parentId": null
+    },
+    {
+      "id": 31,
+      "name": "пломбір",
+      "parentId": 30
+    },
+    {
+      "id": 32,
+      "name": "цукрова пудра",
+      "parentId": null
+    },
+    {
+      "id": 33,
+      "name": "буряк",
+      "parentId": null
+    },
+    {
+      "id": 34,
+      "name": "капуста",
+      "parentId": null
+    },
+    {
+      "id": 35,
+      "name": "білокачанна капуста",
+      "parentId": 34
+    },
+    {
+      "id": 36,
+      "name": "ріпчаста цибуля",
+      "parentId": 5
+    },
+    {
+      "id": 37,
+      "name": "томатна паста",
+      "parentId": null
+    },
+    {
+      "id": 38,
+      "name": "соняшникова олія",
+      "parentId": 6
+    },
+    {
+      "id": 39,
+      "name": "ванільне морозиво",
+      "parentId": 30
+    },
+    {
+      "id": 40,
+      "name": "яловичина на кістця",
+      "parentId": 21
+    },
+    {
+      "id": 41,
+      "name": "капуста білокачанна",
+      "parentId": 34
+    },
+    {
+      "id": 42,
+      "name": "олія соняшникова",
+      "parentId": 6
+    },
+    {
+      "id": 43,
+      "name": "сироп",
+      "parentId": null
+    },
+    {
+      "id": 44,
+      "name": "полуничний сироп",
+      "parentId": 43
+    },
+    {
+      "id": 45,
+      "name": "помідор",
+      "parentId": null
+    },
+    {
+      "id": 46,
+      "name": "індичка",
+      "parentId": null
+    },
+    {
+      "id": 47,
+      "name": "філе індичка",
+      "parentId": 46
+    },
+    {
+      "id": 48,
+      "name": "куряче яйце",
+      "parentId": 7
+    },
+    {
+      "id": 49,
+      "name": "огірок",
+      "parentId": null
+    },
+    {
+      "id": 50,
+      "name": "солоний огірок",
+      "parentId": 49
+    },
+    {
+      "id": 51,
+      "name": "горошок",
+      "parentId": null
+    },
+    {
+      "id": 52,
+      "name": "заморожений зелений горошок",
+      "parentId": 51
+    },
+    {
+      "id": 53,
+      "name": "гірчиця",
+      "parentId": null
+    },
+    {
+      "id": 54,
+      "name": "діжонська гірчиця",
+      "parentId": 53
+    },
+    {
+      "id": 55,
+      "name": "сік",
+      "parentId": null
+    },
+    {
+      "id": 56,
+      "name": "лимонний сік",
+      "parentId": 55
+    },
+    {
+      "id": 57,
+      "name": "яйце куряче",
+      "parentId": null
+    },
+    {
+      "id": 58,
+      "name": "огірок солоний",
+      "parentId": 49
+    },
+    {
+      "id": 59,
+      "name": "зелений горошок",
+      "parentId": 51
+    },
+    {
+      "id": 60,
+      "name": "риба",
+      "parentId": null
+    },
+    {
+      "id": 61,
+      "name": "йогурт",
+      "parentId": null
+    },
+    {
+      "id": 62,
+      "name": "мед",
+      "parentId": null
+    },
+    {
+      "id": 63,
+      "name": "болгарський перець",
+      "parentId": null
+    },
+    {
+      "id": 64,
+      "name": "цибуля рілчаста",
+      "parentId": 5
+    },
+    {
+      "id": 65,
+      "name": "сіль кухонна",
+      "parentId": 9
+    },
+    {
+      "id": 66,
+      "name": "чай",
+      "parentId": null
+    },
+    {
+      "id": 67,
+      "name": "чорний чай",
+      "parentId": 66
+    },
+    {
+      "id": 68,
+      "name": "цукор",
+      "parentId": null
+    },
+    {
+      "id": 69,
+      "name": "імбир",
+      "parentId": null
+    },
+    {
+      "id": 70,
+      "name": "спеція",
+      "parentId": null
+    },
+    {
+      "id": 71,
+      "name": "кардамон",
+      "parentId": 70
+    },
+    {
+      "id": 72,
+      "name": "кориця",
+      "parentId": 70
+    },
+    {
+      "id": 73,
+      "name": "гвоздика",
+      "parentId": 70
+    },
+    {
+      "id": 74,
+      "name": "чорний перець горошком",
+      "parentId": 19
+    },
+    {
+      "id": 75,
+      "name": "бекон",
+      "parentId": null
+    },
+    {
+      "id": 76,
+      "name": "бринза",
+      "parentId": null
+    },
+    {
+      "id": 77,
+      "name": "в'ялений томат",
+      "parentId": null
+    },
+    {
+      "id": 78,
+      "name": "волоський горіх",
+      "parentId": null
+    },
+    {
+      "id": 79,
+      "name": "шпинат",
+      "parentId": null
+    },
+    {
+      "id": 80,
+      "name": "сушений часник",
+      "parentId": 17
+    },
+    {
+      "id": 81,
+      "name": "чорний мелений перець",
+      "parentId": null
+    },
+    {
+      "id": 82,
+      "name": "паприка",
+      "parentId": null
+    },
+    {
+      "id": 83,
+      "name": "зелень",
+      "parentId": null
+    },
+    {
+      "id": 84,
+      "name": "пластівці",
+      "parentId": null
+    },
+    {
+      "id": 85,
+      "name": "вівсяні пластівця",
+      "parentId": 84
+    },
+    {
+      "id": 86,
+      "name": "яблуко",
+      "parentId": null
+    },
+    {
+      "id": 87,
+      "name": "паста феттучіне",
+      "parentId": 12
+    },
+    {
+      "id": 88,
+      "name": "соєвий соус",
+      "parentId": null
+    },
+    {
+      "id": 89,
+      "name": "сметана",
+      "parentId": null
+    },
+    {
+      "id": 90,
+      "name": "локшина",
+      "parentId": null
+    },
+    {
+      "id": 91,
+      "name": "ягода",
+      "parentId": null
+    },
+    {
+      "id": 92,
+      "name": "желатин",
+      "parentId": null
+    },
+    {
+      "id": 93,
+      "name": "ванільний екстракт",
+      "parentId": null
+    },
+    {
+      "id": 94,
+      "name": "гарбуз",
+      "parentId": null
+    },
+    {
+      "id": 95,
+      "name": "кокосове молоко",
+      "parentId": 8
+    },
+    {
+      "id": 96,
+      "name": "мелений імбир",
+      "parentId": 69
+    },
+    {
+      "id": 97,
+      "name": "лосось",
+      "parentId": null
+    },
+    {
+      "id": 98,
+      "name": "рис",
+      "parentId": null
+    },
+    {
+      "id": 99,
+      "name": "рис басматя",
+      "parentId": 98
+    },
+    {
+      "id": 100,
+      "name": "лимон",
+      "parentId": null
+    },
+    {
+      "id": 101,
+      "name": "кріп",
+      "parentId": null
+    },
+    {
+      "id": 102,
+      "name": "авокадо",
+      "parentId": null
+    },
+    {
+      "id": 103,
+      "name": "какао",
+      "parentId": null
+    },
+    {
+      "id": 104,
+      "name": "какао-порошок",
+      "parentId": 103
+    },
+    {
+      "id": 105,
+      "name": "рослинне молоко",
+      "parentId": 8
+    },
+    {
+      "id": 106,
+      "name": "насіння",
+      "parentId": null
+    },
+    {
+      "id": 107,
+      "name": "насіння чіа",
+      "parentId": 106
+    },
+    {
+      "id": 108,
+      "name": "екстракт",
+      "parentId": null
+    },
+    {
+      "id": 109,
+      "name": "борошно",
+      "parentId": null
+    },
+    {
+      "id": 110,
+      "name": "пшеничне борошно",
+      "parentId": 109
+    },
+    {
+      "id": 111,
+      "name": "банан",
+      "parentId": null
+    },
+    {
+      "id": 112,
+      "name": "паста тальятеле",
+      "parentId": 12
+    },
+    {
+      "id": 113,
+      "name": "гриб",
+      "parentId": null
+    },
+    {
+      "id": 114,
+      "name": "печериця",
+      "parentId": 113
+    },
+    {
+      "id": 115,
+      "name": "молочний продукт",
+      "parentId": null
+    },
+    {
+      "id": 116,
+      "name": "мелена кориця",
+      "parentId": 72
+    },
+    {
+      "id": 117,
+      "name": "рослинна олія",
+      "parentId": null
+    },
+    {
+      "id": 118,
+      "name": "борошно пшеничне",
+      "parentId": 109
+    },
+    {
+      "id": 119,
+      "name": "соус",
+      "parentId": null
+    },
+    {
+      "id": 120,
+      "name": "сухий часник",
+      "parentId": 17
+    },
+    {
+      "id": 121,
+      "name": "макаронні вироба",
+      "parentId": null
+    },
+    {
+      "id": 122,
+      "name": "вермішель",
+      "parentId": 121
+    },
+    {
+      "id": 123,
+      "name": "свіжа зелень",
+      "parentId": 83
+    },
+    {
+      "id": 124,
+      "name": "філе куряче",
+      "parentId": 15
+    },
+    {
+      "id": 125,
+      "name": "курча",
+      "parentId": null
+    },
+    {
+      "id": 126,
+      "name": "сир кисломолочний",
+      "parentId": 1
+    },
+    {
+      "id": 127,
+      "name": "горіх",
+      "parentId": null
+    },
+    {
+      "id": 128,
+      "name": "горіх волоський",
+      "parentId": 127
+    },
+    {
+      "id": 129,
+      "name": "філе риба",
+      "parentId": null
+    },
+    {
+      "id": 130,
+      "name": "кунжут",
+      "parentId": null
+    },
+    {
+      "id": 131,
+      "name": "лимонний сік та цедра",
+      "parentId": null
+    },
+    {
+      "id": 132,
+      "name": "сіль, чорно-свіжозмелений перець",
+      "parentId": null
+    },
+    {
+      "id": 133,
+      "name": "філе червоної риба",
+      "parentId": null
+    },
+    {
+      "id": 134,
+      "name": "морепродукта",
+      "parentId": null
+    },
+    {
+      "id": 135,
+      "name": "креветка",
+      "parentId": 134
+    },
+    {
+      "id": 136,
+      "name": "пекоріно романо",
+      "parentId": 1
+    },
+    {
+      "id": 137,
+      "name": "фетучіня",
+      "parentId": 12
+    },
+    {
+      "id": 138,
+      "name": "грецький горіх",
+      "parentId": 127
+    },
+    {
+      "id": 139,
+      "name": "горіх грецький",
+      "parentId": 127
+    },
+    {
+      "id": 140,
+      "name": "масло вершкове",
+      "parentId": 10
+    },
+    {
+      "id": 141,
+      "name": "шинка",
+      "parentId": null
+    },
+    {
+      "id": 142,
+      "name": "лист для лазанья",
+      "parentId": null
+    },
+    {
+      "id": 143,
+      "name": "фарш",
+      "parentId": null
+    },
+    {
+      "id": 144,
+      "name": "фарш яловичий",
+      "parentId": 143
+    },
+    {
+      "id": 145,
+      "name": "томата",
+      "parentId": null
+    },
+    {
+      "id": 146,
+      "name": "томати у власному соку",
+      "parentId": 145
+    },
+    {
+      "id": 147,
+      "name": "дріжджі",
+      "parentId": null
+    },
+    {
+      "id": 148,
+      "name": "томатний соус",
+      "parentId": 119
+    },
+    {
+      "id": 149,
+      "name": "дріжджі сухя",
+      "parentId": 147
+    },
+    {
+      "id": 150,
+      "name": "фарш яловичо-свинячий",
+      "parentId": null
+    },
+    {
+      "id": 151,
+      "name": "помідори у власному соку",
+      "parentId": null
+    },
+    {
+      "id": 152,
+      "name": "лапша",
+      "parentId": null
+    },
+    {
+      "id": 153,
+      "name": "петрушка",
+      "parentId": 83
+    },
+    {
+      "id": 154,
+      "name": "хліб",
+      "parentId": null
+    },
+    {
+      "id": 155,
+      "name": "білий хліб",
+      "parentId": 154
+    },
+    {
+      "id": 156,
+      "name": "майонез",
+      "parentId": null
+    },
+    {
+      "id": 157,
+      "name": "томат",
+      "parentId": null
+    },
+    {
+      "id": 158,
+      "name": "томат черя",
+      "parentId": 157
+    },
+    {
+      "id": 159,
+      "name": "зелена цибуля",
+      "parentId": 5
+    },
+    {
+      "id": 160,
+      "name": "свинина",
+      "parentId": null
+    },
+    {
+      "id": 161,
+      "name": "реберця",
+      "parentId": 160
+    },
+    {
+      "id": 162,
+      "name": "груша",
+      "parentId": null
+    },
+    {
+      "id": 163,
+      "name": "груша копчена",
+      "parentId": 162
+    },
+    {
+      "id": 164,
+      "name": "грудинка",
+      "parentId": 21
+    },
+    {
+      "id": 165,
+      "name": "сухофрукта",
+      "parentId": null
+    },
+    {
+      "id": 166,
+      "name": "чорнослив",
+      "parentId": 165
+    },
+    {
+      "id": 167,
+      "name": "моцарела",
+      "parentId": 1
+    },
+    {
+      "id": 168,
+      "name": "ковбаса",
+      "parentId": null
+    },
+    {
+      "id": 169,
+      "name": "пепероня",
+      "parentId": 168
+    },
+    {
+      "id": 170,
+      "name": "овоч",
+      "parentId": null
+    },
+    {
+      "id": 171,
+      "name": "мясо",
+      "parentId": null
+    },
+    {
+      "id": 172,
+      "name": "оцет",
+      "parentId": null
+    },
+    {
+      "id": 173,
+      "name": "куряча грудинка",
+      "parentId": 15
+    },
+    {
+      "id": 174,
+      "name": "м'ята",
+      "parentId": null
+    },
+    {
+      "id": 175,
+      "name": "домашній сир",
+      "parentId": null
+    },
+    {
+      "id": 176,
+      "name": "сир твердий",
+      "parentId": 1
+    },
+    {
+      "id": 177,
+      "name": "гриба",
+      "parentId": null
+    },
+    {
+      "id": 178,
+      "name": "гриби біля",
+      "parentId": 177
+    },
+    {
+      "id": 179,
+      "name": "оцет яблучний",
+      "parentId": 172
+    },
+    {
+      "id": 180,
+      "name": "яловинна грудинка",
+      "parentId": 21
+    },
+    {
+      "id": 181,
+      "name": "вишня",
+      "parentId": null
+    },
+    {
+      "id": 182,
+      "name": "птиця",
+      "parentId": null
+    },
+    {
+      "id": 183,
+      "name": "грудка",
+      "parentId": 182
+    },
+    {
+      "id": 184,
+      "name": "мигдальне борошно",
+      "parentId": 109
+    },
+    {
+      "id": 185,
+      "name": "мигдалеве борошно",
+      "parentId": 109
+    },
+    {
+      "id": 186,
+      "name": "яєчний білок",
+      "parentId": 7
+    },
+    {
+      "id": 187,
+      "name": "крохмаль",
+      "parentId": null
+    },
+    {
+      "id": 188,
+      "name": "тісто",
+      "parentId": null
+    },
+    {
+      "id": 189,
+      "name": "листкове тісто",
+      "parentId": 188
+    },
+    {
+      "id": 190,
+      "name": "цуكрова пудра",
+      "parentId": 68
+    },
+    {
+      "id": 191,
+      "name": "кукурудзяний крохмаль",
+      "parentId": null
+    },
+    {
+      "id": 192,
+      "name": "яєчний жовток",
+      "parentId": 48
+    },
+    {
+      "id": 193,
+      "name": "борошно мигдалеве",
+      "parentId": null
+    },
+    {
+      "id": 194,
+      "name": "білок яєчний",
+      "parentId": 7
+    },
+    {
+      "id": 195,
+      "name": "тісто листкове",
+      "parentId": null
+    },
+    {
+      "id": 196,
+      "name": "жовток яєчний",
+      "parentId": 7
+    }
+  ]
+}

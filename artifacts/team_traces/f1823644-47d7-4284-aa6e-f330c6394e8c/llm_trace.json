@@ -1,0 +1,67 @@
+[
+  {
+    "call_id": 1,
+    "t": 11.04,
+    "event_id": "4420bdf7-d0b7-4947-b0a5-71eac2239eab",
+    "author": "recipe_drafter",
+    "node": "recipe_drafter@1",
+    "label": "recipe_drafter@1",
+    "route": null,
+    "tokens": 2052,
+    "input_tokens": 1390,
+    "output_tokens": 662,
+    "text": "{\n  \"title\": \"Торт Поєднання Наполеону та Джоконди\",\n  \"description\": \"Неймовірний авторський десерт, який поєднує в собі крихкі листкові коржі наполеону, ніжний заварний крем та вишуканий мигдалевий бісквіт джоконда.\",\n  \"ingredients\": [],\n  \"steps\": [\n    \"Для приготування мигдалевого бісквіта джо"
+  },
+  {
+    "call_id": 2,
+    "t": 20.45,
+    "event_id": "dda253eb-7993-4819-a68b-3b7e0dbc6ba4",
+    "author": "ingredient_matcher",
+    "node": "ingredient_matcher@1",
+    "label": "ingredient_matcher@1",
+    "route": null,
+    "tokens": 3423,
+    "input_tokens": 2057,
+    "output_tokens": 1366,
+    "text": "{\n  \"matched\": [\n    {\n      \"id\": 1,\n      \"name\": \"борошно\",\n      \"parent_id\": null\n    },\n    {\n      \"id\": 2,\n      \"name\": \"мигдалеве борошно\",\n      \"parent_id\": 1\n    },\n    {\n      \"id\": 3,\n      \"name\": \"пшеничне борошно\",\n      \"parent_id\": 1\n    },\n    {\n      \"id\": 4,\n      \"name\": \"цук"
+  },
+  {
+    "call_id": 3,
+    "t": 26.38,
+    "event_id": "3c015901-7f06-4d25-8e0d-dc450664d9f9",
+    "author": "quality_reviewer",
+    "node": "quality_reviewer@1",
+    "label": "quality_reviewer@1",
+    "route": null,
+    "tokens": 3538,
+    "input_tokens": 3526,
+    "output_tokens": 12,
+    "text": "{\"verdict\": \"good\", \"issues\": []}"
+  },
+  {
+    "call_id": 4,
+    "t": 43.79,
+    "event_id": "ae3998c8-5d57-49a4-9f09-9d4183769859",
+    "author": "translator",
+    "node": "translator@1",
+    "label": "translator@1",
+    "route": null,
+    "tokens": 7358,
+    "input_tokens": 1814,
+    "output_tokens": 5544,
+    "text": "{\n  \"recipes\": [\n    {\n      \"language\": \"uk\",\n      \"title\": \"Торт Поєднання Наполеону та Джоконди\",\n      \"ingredients\": [\n        {\n          \"id\": 185,\n          \"name\": \"мигдалеве борошно\",\n          \"quantity\": 150.0,\n          \"unit\": \"г\",\n          \"type\": \"main\",\n          \"parent_id\": 109\n"
+  },
+  {
+    "call_id": 5,
+    "t": 49.91,
+    "event_id": "070339e1-7909-48c3-a348-8f48d9f0ca5a",
+    "author": "chief_editor",
+    "node": "chief_editor@1",
+    "label": "chief_editor@1",
+    "route": null,
+    "tokens": 11040,
+    "input_tokens": 11014,
+    "output_tokens": 26,
+    "text": "{\n  \"route\": \"done\",\n  \"approved\": true,\n  \"revision_notes\": []\n}"
+  }
+]

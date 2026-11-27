@@ -1,0 +1,13 @@
+{
+  "index": 10,
+  "sequence_label": "decision_node@1",
+  "event": {
+    "t": 29.4,
+    "author": "recipe_team",
+    "node": "decision_node@1",
+    "label": "decision_node@1",
+    "route": "done",
+    "kind": "event",
+    "text": ""
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "index": 24,
+  "sequence_label": "translator@2",
+  "event": {
+    "t": 70.82,
+    "author": "translator",
+    "node": "translator@2",
+    "label": "translator@2",
+    "route": null,
+    "kind": "llm",
+    "text": "{\n  \"recipes\": [\n    {\n      \"language\": \"uk\",\n      \"title\": \"Шикарний торт Наполеон-Джоконда\",\n      \"ingredients\": [\n        {\n          \"name\": \"мигдалеве борошно\",\n          \"quantity\": 150.0,\n          \"unit\": \"г\",\n          \"type\": \"main\",\n          \"parent_id\": 109\n        },\n        {\n     ",
+    "llm_call_id": 13,
+    "tokens": 6100
+  }
+}

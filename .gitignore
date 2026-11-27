@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+.env
+.secrets/
+*.db
+.pytest_cache/
+.mypy_cache/
+coverage.xml
+htmlcov/
+.playwright/
+node_modules/
+*.bin
+*.sqlite3
+build
+lab04_workbench.egg-info

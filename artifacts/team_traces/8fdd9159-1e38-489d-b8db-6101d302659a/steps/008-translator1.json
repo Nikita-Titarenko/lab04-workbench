@@ -1,0 +1,15 @@
+{
+  "index": 8,
+  "sequence_label": "translator@1",
+  "event": {
+    "t": 25.9,
+    "author": "translator",
+    "node": "translator@1",
+    "label": "translator@1",
+    "route": null,
+    "kind": "llm",
+    "text": "{\"recipes\": [{\"language\": \"uk\", \"title\": \"Швидкий особливий український борщ з копченою грудкою\", \"ingredients\": [{\"id\": 183, \"name\": \"грудка\", \"quantity\": 300.0, \"unit\": \"г\", \"type\": \"main\", \"parent_id\": 182}, {\"id\": 33, \"name\": \"буряк\", \"quantity\": 2.0, \"unit\": \"шт\", \"type\": \"main\", \"parent_id\": n",
+    "llm_call_id": 4,
+    "tokens": 4820
+  }
+}
