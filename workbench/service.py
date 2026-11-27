@@ -458,7 +458,7 @@ def build_service_from_env() -> WorkbenchService:
     load_env_file()
     model_name = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
     db_path = os.getenv("WORKBENCH_DB", "workbench.db")
-    vault_path = Path(os.getenv("OBSIDIAN_VAULT", ".")).expanduser().resolve()
+    vault_path = Path(os.getenv("KB_CHAT_VAULT", ".")).expanduser().resolve()
 
     kb_tools = None
     try:
@@ -486,17 +486,17 @@ def build_service_from_env_overrides(
     load_env_file()
     model_name = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
     db_path = os.getenv("WORKBENCH_DB", "workbench.db")
-    vault_path = Path(notes_vault_override or os.getenv("OBSIDIAN_VAULT", ".")).expanduser().resolve()
+    vault_path = Path(notes_vault_override or os.getenv("KB_CHAT_VAULT", ".")).expanduser().resolve()
 
     kb_tools = None
     previous_env = {
-        "OBSIDIAN_VAULT": os.getenv("OBSIDIAN_VAULT"),
+        "KB_CHAT_VAULT": os.getenv("KB_CHAT_VAULT"),
         "KB_COLLECTION": os.getenv("KB_COLLECTION"),
         "CHROMA_PATH": os.getenv("CHROMA_PATH"),
     }
 
     if kb_vault_override:
-        os.environ["OBSIDIAN_VAULT"] = kb_vault_override
+        os.environ["KB_CHAT_VAULT"] = kb_vault_override
     if kb_collection_override:
         os.environ["KB_COLLECTION"] = kb_collection_override
     if chroma_path_override:

@@ -602,10 +602,18 @@ def tab_kb(service: ApiService) -> None:
             st.error(f"Помилка чату: {exc}")
 
 
-def tab_team(service: ApiService) -> None:
-    pending_draft = st.session_state.pop("rb_pending_draft", None)
-    if isinstance(pending_draft, dict):
-        _apply_draft_to_form(pending_draft)
+def tab_team(
+    service: ApiService,
+    *,
+    read_only: bool = False,
+    show_basil: bool = True,
+    show_actions: bool = True,
+    header_text: str | None = "Створення рецепту",
+) -> None:
+    if not read_only:
+        pending_draft = st.session_state.pop("rb_pending_draft", None)
+        if isinstance(pending_draft, dict):
+            _apply_draft_to_form(pending_draft)
 
     _render_recipe_builder_css()
 
@@ -623,42 +631,47 @@ def tab_team(service: ApiService) -> None:
     )
     header_export_filename = (header_title or "recipe").strip().replace(" ", "_") + ".md"
 
-    title_col, export_icon_col, import_icon_col = st.columns([8, 1, 1])
-    with title_col:
-        st.subheader("Створення рецепту")
-    with export_icon_col:
-        st.markdown('<div class="rb-icon-col">', unsafe_allow_html=True)
-        st.download_button(
-            "Експорт .md",
-            data=header_markdown_export.encode("utf-8"),
-            file_name=header_export_filename,
-            mime="text/markdown",
-            use_container_width=True,
-            help="Експортувати .md",
-            key="rb_export_md_icon",
-        )
-        st.markdown("</div>", unsafe_allow_html=True)
-    with import_icon_col:
-        st.markdown('<div class="rb-icon-col">', unsafe_allow_html=True)
-        uploaded_md = st.file_uploader(
-            "Імпортувати .md",
-            type=["md"],
-            key="rb_import_md_uploader",
-            label_visibility="collapsed",
-            help="Імпортувати .md",
-        )
-        st.markdown("</div>", unsafe_allow_html=True)
-        if uploaded_md is not None:
-            try:
-                imported_text = uploaded_md.getvalue().decode("utf-8")
-                _apply_recipe_markdown_to_form(imported_text)
-                st.success("Рецепт імпортовано у форму.")
-                st.session_state["rb_import_md_uploader"] = None
-                st.rerun()
-            except Exception as exc:
-                st.error(f"Не вдалося імпортувати .md: {exc}")
+    if read_only:
+        if header_text:
+            st.subheader(header_text)
+    else:
+        title_col, export_icon_col, import_icon_col = st.columns([8, 1, 1])
+        with title_col:
+            if header_text:
+                st.subheader(header_text)
+        with export_icon_col:
+            st.markdown('<div class="rb-icon-col">', unsafe_allow_html=True)
+            st.download_button(
+                "Експорт .md",
+                data=header_markdown_export.encode("utf-8"),
+                file_name=header_export_filename,
+                mime="text/markdown",
+                use_container_width=True,
+                help="Експортувати .md",
+                key="rb_export_md_icon",
+            )
+            st.markdown("</div>", unsafe_allow_html=True)
+        with import_icon_col:
+            st.markdown('<div class="rb-icon-col">', unsafe_allow_html=True)
+            uploaded_md = st.file_uploader(
+                "Імпортувати .md",
+                type=["md"],
+                key="rb_import_md_uploader",
+                label_visibility="collapsed",
+                help="Імпортувати .md",
+            )
+            st.markdown("</div>", unsafe_allow_html=True)
+            if uploaded_md is not None:
+                try:
+                    imported_text = uploaded_md.getvalue().decode("utf-8")
+                    _apply_recipe_markdown_to_form(imported_text)
+                    st.success("Рецепт імпортовано у форму.")
+                    st.session_state["rb_import_md_uploader"] = None
+                    st.rerun()
+                except Exception as exc:
+                    st.error(f"Не вдалося імпортувати .md: {exc}")
 
-    st.caption(f"Ліміт запусків у сесії: {MAX_TEAM_RUNS}")
+        st.caption(f"Ліміт запусків у сесії: {MAX_TEAM_RUNS}")
 
     last_team = st.session_state.get("last_team") or {}
     report_json = last_team.get("report_json") if isinstance(last_team, dict) else None
@@ -712,7 +725,14 @@ def tab_team(service: ApiService) -> None:
                         _apply_translation_to_form(payload)
                 st.rerun()
 
-    left, right = st.columns([2.2, 1.2], gap="large")
+    team_limit_reached = st.session_state["team_runs"] >= MAX_TEAM_RUNS
+
+    if show_basil:
+        left, right = st.columns([2.2, 1.2], gap="large")
+    else:
+        left = st.container()
+        right = None
+
     with left:
         st.markdown('<div class="rb-card">', unsafe_allow_html=True)
         st.markdown('<div class="rb-title">Назва рецепта</div>', unsafe_allow_html=True)
@@ -721,6 +741,7 @@ def tab_team(service: ApiService) -> None:
             placeholder="Наприклад: Омлет із зеленню",
             label_visibility="collapsed",
             key="rb_title",
+            disabled=read_only,
         )
         st.text_area(
             "Опис",
@@ -728,47 +749,57 @@ def tab_team(service: ApiService) -> None:
             placeholder="Чим особлива ця страва? Смак, текстура, коли її готувати...",
             label_visibility="collapsed",
             key="rb_brief",
+            disabled=read_only,
         )
-        st.number_input("Час приготування (хв)", min_value=1, value=30, step=1, key="rb_cooking_time")
-        st.markdown("</div>", unsafe_allow_html=True)
-
-    with right:
-        st.markdown('<div class="rb-card">', unsafe_allow_html=True)
-        st.markdown('<div class="rb-panel-title">Basil</div>', unsafe_allow_html=True)
-        st.markdown(
-            '<div class="rb-muted">Введіть запит у чат і ШІ згенерує рецепт. Чернетка автоматично заповнить форму.</div>',
-            unsafe_allow_html=True,
-        )
-        st.text_area(
-            "AI prompt",
-            placeholder="Наприклад: Сніданок з 3 яєць, трохи молока, чедер, зелена цибуля, 4 хв під кришкою",
-            height=120,
-            label_visibility="collapsed",
-            key="rb_ai_prompt",
-        )
-        disabled = st.session_state["team_runs"] >= MAX_TEAM_RUNS
-        gen_col, stop_col = st.columns([3, 2])
-        generate_from_ai = gen_col.button(
-            "Згенерувати рецепт",
-            use_container_width=True,
-            type="primary",
-            disabled=disabled,
-        )
-        stop_generation = stop_col.button("Зупинити", use_container_width=True)
-        last_team_run_id = str((st.session_state.get("last_team") or {}).get("run_id") or "").strip()
-        _render_run_rating_controls(
-            service,
-            run_id=last_team_run_id,
-            key_prefix="team_generation_rate",
-            prompt_text="Як ви оцінюєте генерацію рецепта?",
+        st.number_input(
+            "Час приготування (хв)",
+            min_value=1,
+            value=30,
+            step=1,
+            key="rb_cooking_time",
+            disabled=read_only,
         )
         st.markdown("</div>", unsafe_allow_html=True)
 
-    if stop_generation:
+    generate_from_ai = False
+    stop_generation = False
+    if show_basil and right is not None:
+        with right:
+            st.markdown('<div class="rb-card">', unsafe_allow_html=True)
+            st.markdown('<div class="rb-panel-title">Basil</div>', unsafe_allow_html=True)
+            st.markdown(
+                '<div class="rb-muted">Введіть запит у чат і ШІ згенерує рецепт. Чернетка автоматично заповнить форму.</div>',
+                unsafe_allow_html=True,
+            )
+            st.text_area(
+                "AI prompt",
+                placeholder="Наприклад: Сніданок з 3 яєць, трохи молока, чедер, зелена цибуля, 4 хв під кришкою",
+                height=120,
+                label_visibility="collapsed",
+                key="rb_ai_prompt",
+            )
+            gen_col, stop_col = st.columns([3, 2])
+            generate_from_ai = gen_col.button(
+                "Згенерувати рецепт",
+                use_container_width=True,
+                type="primary",
+                disabled=team_limit_reached,
+            )
+            stop_generation = stop_col.button("Зупинити", use_container_width=True)
+            last_team_run_id = str((st.session_state.get("last_team") or {}).get("run_id") or "").strip()
+            _render_run_rating_controls(
+                service,
+                run_id=last_team_run_id,
+                key_prefix="team_generation_rate",
+                prompt_text="Як ви оцінюєте генерацію рецепта?",
+            )
+            st.markdown("</div>", unsafe_allow_html=True)
+
+    if show_basil and stop_generation:
         st.session_state["rb_cancel_requested"] = True
         st.info("Запит на зупинку прийнято.")
 
-    if generate_from_ai:
+    if show_basil and generate_from_ai:
         prompt = str(st.session_state.get("rb_ai_prompt") or "").strip()
         if not prompt:
             st.warning("Введіть запит для генерації рецепта.")
@@ -826,7 +857,7 @@ def tab_team(service: ApiService) -> None:
     except Exception:
         ingredient_options = []
 
-    if ingredient_options:
+    if ingredient_options and not read_only:
         selected_ingredient = st.selectbox(
             "Додати інгредієнт із каталогу",
             options=[""] + ingredient_options,
@@ -850,6 +881,7 @@ def tab_team(service: ApiService) -> None:
         placeholder="Наприклад:\n- Куряче філе\n- Кабачок\n- Вершки",
         label_visibility="collapsed",
         key="rb_ingredients_input",
+        disabled=read_only,
     )
     st.markdown("</div>", unsafe_allow_html=True)
 
@@ -862,75 +894,78 @@ def tab_team(service: ApiService) -> None:
         placeholder="Наприклад:\n1. Наріжте овочі\n2. Обсмажте філе\n3. Додайте вершки та тушкуйте 10 хв",
         label_visibility="collapsed",
         key="rb_steps_input",
+        disabled=read_only,
     )
     st.markdown("</div>", unsafe_allow_html=True)
 
-    clear_col, publish_col = st.columns([1, 1])
-    if clear_col.button("Скасувати", use_container_width=True):
-        st.session_state.pop("last_team", None)
-        st.rerun()
+    if show_actions and not read_only:
+        clear_col, publish_col = st.columns([1, 1])
+        if clear_col.button("Скасувати", use_container_width=True):
+            st.session_state.pop("last_team", None)
+            st.rerun()
 
-    if publish_col.button("Опублікувати рецепт", type="primary", use_container_width=True, disabled=disabled):
-        ingredients = _parse_ingredients_input(ingredients_input)
-        steps = _parse_steps_input(steps_input)
-        recipe_payload = {
-            "title": str(st.session_state.get("rb_title") or ""),
-            "description": str(st.session_state.get("rb_brief") or ""),
-            "cooking_time_minutes": int(st.session_state.get("rb_cooking_time") or 30),
-            "ingredients": ingredients,
-            "steps": [item.get("title", "") for item in steps if str(item.get("title") or "").strip()],
-        }
-        status = st.status("Перевірка рецепта", expanded=True)
-        publish_step = 0
+        if publish_col.button("Опублікувати рецепт", type="primary", use_container_width=True, disabled=team_limit_reached):
+            ingredients = _parse_ingredients_input(ingredients_input)
+            steps = _parse_steps_input(steps_input)
+            recipe_payload = {
+                "title": str(st.session_state.get("rb_title") or ""),
+                "description": str(st.session_state.get("rb_brief") or ""),
+                "cooking_time_minutes": int(st.session_state.get("rb_cooking_time") or 30),
+                "ingredients": ingredients,
+                "steps": [item.get("title", "") for item in steps if str(item.get("title") or "").strip()],
+            }
+            status = st.status("Перевірка рецепта", expanded=True)
+            publish_step = 0
 
-        def push_publish_step(label: str, details: str = "") -> None:
-            nonlocal publish_step
-            publish_step += 1
-            status.update(label=f"Публікація: крок {publish_step} - {label}", state="running")
-            status.write(f"{publish_step}. {label}" + (f" ({details})" if details else ""))
+            def push_publish_step(label: str, details: str = "") -> None:
+                nonlocal publish_step
+                publish_step += 1
+                status.update(label=f"Публікація: крок {publish_step} - {label}", state="running")
+                status.write(f"{publish_step}. {label}" + (f" ({details})" if details else ""))
 
-        try:
-            push_publish_step("Підготовка payload", "Формуємо рецепт для перевірки")
+            try:
+                push_publish_step("Підготовка payload", "Формуємо рецепт для перевірки")
 
-            push_publish_step("Серверна валідація", "Виконуємо review_recipe")
-            last_team = st.session_state.get("last_team") or {}
-            source_run_id = last_team.get("run_id") if isinstance(last_team, dict) else None
-            report_json = last_team.get("report_json") if isinstance(last_team, dict) else None
-            save_result = service.review_and_save_recipe_to_db(
-                recipe=recipe_payload,
-                source_run_id=source_run_id,
-                report_json=report_json if isinstance(report_json, dict) else None,
-            )
+                push_publish_step("Серверна валідація", "Виконуємо review_recipe")
+                last_team = st.session_state.get("last_team") or {}
+                source_run_id = last_team.get("run_id") if isinstance(last_team, dict) else None
+                report_json = last_team.get("report_json") if isinstance(last_team, dict) else None
+                save_result = service.review_and_save_recipe_to_db(
+                    recipe=recipe_payload,
+                    source_run_id=source_run_id,
+                    report_json=report_json if isinstance(report_json, dict) else None,
+                )
 
-            review = save_result.get("review")
-            review_issues = []
-            if isinstance(review, dict):
-                review_issues = [str(item) for item in (review.get("issues") or [])]
-            elif review is not None and getattr(review, "issues", None):
-                review_issues = [str(item) for item in review.issues]
+                review = save_result.get("review")
+                review_issues = []
+                if isinstance(review, dict):
+                    review_issues = [str(item) for item in (review.get("issues") or [])]
+                elif review is not None and getattr(review, "issues", None):
+                    review_issues = [str(item) for item in review.issues]
 
-            if review_issues:
-                push_publish_step("Валідація не пройдена", "Є зауваження до рецепта")
-                status.update(label="Публікацію зупинено", state="error")
-                st.warning("Рецепт потребує виправлень перед публікацією:")
-                for issue in review_issues:
-                    st.write(f"- {issue}")
-            else:
-                push_publish_step("Збереження в SQLite")
-                if save_result.get("saved"):
-                    publish_step += 1
-                    status.write(f"{publish_step}. Публікацію завершено успішно")
-                    status.update(label="Рецепт збережено в SQLite", state="complete")
-                    st.success(f"Рецепт збережено. Recipe ID: {save_result.get('recipe_id')}")
+                if review_issues:
+                    push_publish_step("Валідація не пройдена", "Є зауваження до рецепта")
+                    status.update(label="Публікацію зупинено", state="error")
+                    st.warning("Рецепт потребує виправлень перед публікацією:")
+                    for issue in review_issues:
+                        st.write(f"- {issue}")
                 else:
-                    status.update(label="Перевірка рецепта: помилка збереження", state="error")
-                    st.warning(str(save_result.get("message") or "Не вдалося зберегти рецепт."))
-        except Exception as exc:
-            status.update(label="Помилка", state="error")
-            st.error(f"Помилка запуску: {exc}")
+                    push_publish_step("Збереження в SQLite")
+                    if save_result.get("saved"):
+                        publish_step += 1
+                        status.write(f"{publish_step}. Публікацію завершено успішно")
+                        status.update(label="Рецепт збережено в SQLite", state="complete")
+                        st.success(f"Рецепт збережено. Recipe ID: {save_result.get('recipe_id')}")
+                    else:
+                        status.update(label="Перевірка рецепта: помилка збереження", state="error")
+                        st.warning(str(save_result.get("message") or "Не вдалося зберегти рецепт."))
+            except Exception as exc:
+                status.update(label="Помилка", state="error")
+                st.error(f"Помилка запуску: {exc}")
 
-    if disabled:
+    if show_basil and team_limit_reached:
         st.warning("Досягнуто ліміт запусків у поточній сесії.")
+
 
 def tab_save_note(service: ApiService) -> None:
     if not _is_admin():
@@ -1016,15 +1051,24 @@ def tab_recipes(service: ApiService) -> None:
         return
 
     for record in records:
-        st.markdown('<div class="rb-card">', unsafe_allow_html=True)
-        st.markdown(f"### #{record.id} {record.title}")
-        st.caption(
-            f"Автор: {record.created_by_user_name} | Час: {record.cooking_time_minutes} хв | "
-            f"Інгредієнтів: {len(record.ingredients)} | Кроків: {len(record.steps)}"
+        st.markdown(
+            (
+                '<div class="recipe-list-card">'
+                '<div class="recipe-list-head">'
+                f'<div class="recipe-list-title">#{record.id} {record.title}</div>'
+                f'<span class="recipe-list-status">{record.review_status}</span>'
+                '</div>'
+                '<div class="recipe-list-meta">'
+                f"<strong>Автор:</strong> {record.created_by_user_name} | "
+                f"<strong>Час:</strong> {record.cooking_time_minutes} хв | "
+                f"<strong>Інгредієнтів:</strong> {len(record.ingredients)} | "
+                f"<strong>Кроків:</strong> {len(record.steps)}"
+                "</div>"
+            ),
+            unsafe_allow_html=True,
         )
         meta_col, action_col = st.columns([4, 1])
         with meta_col:
-            st.write(f"Статус: {record.review_status}")
             st.write(f"Створено: {record.created}")
         with action_col:
             if st.button("Переглянути", key=f"open_recipe_{record.id}", use_container_width=True):
@@ -1076,35 +1120,24 @@ def tab_recipe_view(service: ApiService) -> None:
         f"Статус: {selected.review_status}"
     )
 
-    st.markdown('<div class="rb-card">', unsafe_allow_html=True)
-    st.markdown("### Основний рецепт")
     description = str((selected.report_json or {}).get("draft", {}).get("description") or "").strip()
-    if description:
-        st.caption(description)
-    st.markdown("**Інгредієнти**")
-    for ingredient in selected.ingredients:
-        if not isinstance(ingredient, dict):
-            continue
-        name = str(ingredient.get("name") or "").strip()
-        quantity = ingredient.get("quantity")
-        unit = str(ingredient.get("unit") or "").strip()
-        if name:
-            if quantity is not None and unit:
-                st.write(f"- {name}: {quantity} {unit}")
-            elif quantity is not None:
-                st.write(f"- {name}: {quantity}")
-            else:
-                st.write(f"- {name}")
-    st.markdown("**Кроки**")
-    for idx, step in enumerate(selected.steps, start=1):
-        st.write(f"{idx}. {step}")
-    st.markdown("</div>", unsafe_allow_html=True)
+    _apply_draft_to_form(
+        {
+            "title": selected.title,
+            "description": description,
+            "cooking_time_minutes": selected.cooking_time_minutes,
+            "ingredients": selected.ingredients,
+            "steps": selected.steps,
+        }
+    )
 
-    if selected.translations:
-        st.markdown('<div class="rb-card">', unsafe_allow_html=True)
-        st.markdown("### Переклади")
-        _render_translation_preview(selected.translations, key_prefix=f"recipe_view_{selected.id}")
-        st.markdown("</div>", unsafe_allow_html=True)
+    tab_team(
+        service,
+        read_only=True,
+        show_basil=False,
+        show_actions=False,
+        header_text=None,
+    )
 
 
 def main() -> None:

@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_streamlit_renders_without_local_env_gate(monkeypatch):
     monkeypatch.setenv("WORKBENCH_SKIP_ENV_FILE", "1")
     monkeypatch.delenv("GEMINI_MODEL", raising=False)
-    monkeypatch.delenv("OBSIDIAN_VAULT", raising=False)
+    monkeypatch.delenv("KB_CHAT_VAULT", raising=False)
     monkeypatch.delenv("WORKBENCH_DB", raising=False)
 
     app = AppTest.from_file(str(ROOT / "streamlit_app.py"))

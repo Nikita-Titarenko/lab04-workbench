@@ -20,9 +20,9 @@ class KBConfig:
 
 
 def load_config() -> KBConfig:
-    path = os.getenv("OBSIDIAN_VAULT", "").strip()
+    path = os.getenv("KB_CHAT_VAULT", "").strip()
     if not path:
-        raise RuntimeError("Задайте OBSIDIAN_VAULT у .env")
+        raise RuntimeError("Задайте KB_CHAT_VAULT у .env")
     vault = Path(path).expanduser().resolve()
     if not vault.is_dir():
         raise RuntimeError(f"Сховище не знайдено: {vault}")

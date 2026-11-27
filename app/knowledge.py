@@ -1,6 +1,6 @@
 """Knowledge retrieval support for the advanced task.
 
-Reads markdown notes from OBSIDIAN_VAULT and returns the most relevant fragments.
+Reads markdown notes from KB_CHAT_VAULT and returns the most relevant fragments.
 """
 
 import os
@@ -69,7 +69,7 @@ def _embed_query(query: str) -> list[float] | None:
 
 
 def _vault_path() -> Path | None:
-    raw = os.getenv("OBSIDIAN_VAULT", "").strip()
+    raw = os.getenv("KB_CHAT_VAULT", "").strip()
     if not raw:
         return None
     return Path(raw).expanduser().resolve()
@@ -187,7 +187,7 @@ def search_knowledge(query: str) -> str:
 
     vault = _vault_path()
     if vault is None:
-        return "ERROR: OBSIDIAN_VAULT is not set in environment."
+        return "ERROR: KB_CHAT_VAULT is not set in environment."
     if not vault.is_dir():
         return f"ERROR: vault path does not exist: {vault}"
 
