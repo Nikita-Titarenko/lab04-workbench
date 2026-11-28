@@ -30,10 +30,12 @@ JWT_EXPIRE_MINUTES = int(os.getenv("JWT_EXPIRE_MINUTES", "1440"))
 DB_PATH = os.getenv("WORKBENCH_DB", "workbench.db")
 KB_CHAT_VAULT = os.getenv("KB_CHAT_VAULT", "").strip()
 KB_RECIPE_VAULT = os.getenv("KB_RECIPE_VAULT", KB_CHAT_VAULT).strip()
-KB_CHAT_COLLECTION = os.getenv("KB_CHAT_COLLECTION", "").strip() or None
-KB_RECIPE_COLLECTION = os.getenv("KB_RECIPE_COLLECTION", "").strip() or None
-KB_CHAT_CHROMA_PATH = os.getenv("KB_CHAT_CHROMA_PATH", "").strip() or None
-KB_RECIPE_CHROMA_PATH = os.getenv("KB_RECIPE_CHROMA_PATH", "").strip() or None
+_legacy_collection = os.getenv("KB_COLLECTION", "").strip()
+_chroma_root = Path(os.getenv("CHROMA_PATH", "./chroma_data")).expanduser()
+KB_CHAT_COLLECTION = os.getenv("KB_CHAT_COLLECTION", "").strip() or _legacy_collection or "sizzle_chat_kb"
+KB_RECIPE_COLLECTION = os.getenv("KB_RECIPE_COLLECTION", "").strip() or f"{KB_CHAT_COLLECTION}_recipe"
+KB_CHAT_CHROMA_PATH = os.getenv("KB_CHAT_CHROMA_PATH", "").strip() or str(_chroma_root / "chat")
+KB_RECIPE_CHROMA_PATH = os.getenv("KB_RECIPE_CHROMA_PATH", "").strip() or str(_chroma_root / "recipe")
 
 app = FastAPI(title="Lab04 FastAPI", version="1.0.0")
 auth_storage = AuthStorage(DB_PATH)
@@ -49,6 +51,13 @@ recipe_service: WorkbenchService = build_service_from_env_overrides(
     chroma_path_override=KB_RECIPE_CHROMA_PATH,
     notes_vault_override=KB_CHAT_VAULT or None,
 )
+
+
+@app.on_event("startup")
+def api_startup_index_kb() -> None:
+    # Best-effort indexing for both knowledge bases on API startup.
+    chat_service.sync_kb_index()
+    recipe_service.sync_kb_index()
 
 
 class RegisterRequest(BaseModel):

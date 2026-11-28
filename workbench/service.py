@@ -75,6 +75,25 @@ class WorkbenchService:
             else self._build_default_publish_review_agent(model)
         )
 
+    def sync_kb_index(self) -> bool:
+        """Indexes current vault into Chroma if KB tools are available."""
+        if self.kb_tools is None:
+            return False
+
+        store = getattr(self.kb_tools, "store", None)
+        vault = getattr(self.kb_tools, "vault", None)
+        if store is None or vault is None:
+            return False
+
+        try:
+            from kb.indexer import index_vault
+
+            chunk_chars = int(os.getenv("KB_CHUNK_CHARS", "400"))
+            index_vault(Path(vault), store, max_chars=chunk_chars)
+            return True
+        except Exception:
+            return False
+
     @staticmethod
     def _resolve_trace_dir() -> Path:
         configured = os.getenv("WORKBENCH_TRACE_DIR", "artifacts/team_traces")
@@ -269,6 +288,9 @@ class WorkbenchService:
             lines.extend(["", f"Пов'язаний запуск: {related_run_id}"])
 
         path = save_to_vault(self.vault_path, title=note_title, body_markdown="\n\n".join(lines))
+
+        # Keep vector index up-to-date so the note is searchable right away.
+        self.sync_kb_index()
 
         if related_run_id:
             record = self.storage.get_run(related_run_id)
