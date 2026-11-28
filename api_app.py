@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 from dataclasses import asdict
+from functools import lru_cache
+import html
 import json
 import os
+from pathlib import Path
 from queue import Empty, Queue
 from threading import Thread
 from datetime import UTC, datetime, timedelta
@@ -12,7 +15,7 @@ from typing import Any
 
 import jwt
 from fastapi import Depends, FastAPI, Header, HTTPException, status
-from fastapi.responses import StreamingResponse
+from fastapi.responses import HTMLResponse, StreamingResponse
 from pydantic import BaseModel, EmailStr, Field
 
 from app.env import load_env_file
@@ -139,6 +142,100 @@ def require_admin(user: UserRecord = Depends(get_current_user)) -> UserRecord:
     return user
 
 
+def get_optional_user(authorization: str | None = Header(default=None)) -> UserRecord | None:
+    if not authorization:
+        return None
+
+    try:
+        token = _extract_bearer(authorization)
+        payload = _decode_token(token)
+        user_id = int(payload.get("sub") or 0)
+    except (HTTPException, TypeError, ValueError):
+        return None
+
+    return auth_storage.get_user_by_id(user_id)
+
+
+def _kb_chat_vault_dir() -> Path | None:
+    raw = KB_CHAT_VAULT.strip()
+    if not raw:
+        return None
+    path = Path(raw).expanduser().resolve()
+    return path if path.is_dir() else None
+
+
+def _split_source_ref(source: str) -> tuple[str, str, str]:
+    raw = str(source or "").strip()
+    if raw.startswith("[[") and raw.endswith("]]"):
+        raw = raw[2:-2].strip()
+
+    alias = ""
+    if "|" in raw:
+        target, alias = raw.split("|", 1)
+    else:
+        target = raw
+
+    heading = ""
+    note_part = target
+    if "#" in target:
+        note_part, heading = target.split("#", 1)
+
+    note_part = note_part.strip()
+    heading = heading.strip()
+    label = (alias or target).strip() or note_part
+    return note_part, heading, label
+
+
+@lru_cache(maxsize=2048)
+def _note_index_for_vault(vault_path_raw: str) -> dict[str, str]:
+    vault = Path(vault_path_raw).expanduser().resolve()
+    if not vault.is_dir():
+        return {}
+
+    index: dict[str, str] = {}
+    for file in vault.rglob("*.md"):
+        if not file.is_file() or file.is_symlink():
+            continue
+        rel = file.relative_to(vault).as_posix()
+        stem_key = file.stem.strip().lower()
+        if stem_key and stem_key not in index:
+            index[stem_key] = rel
+    return index
+
+
+def _resolve_note_path_from_source(source: str) -> Path | None:
+    vault = _kb_chat_vault_dir()
+    if vault is None:
+        return None
+
+    note_part, _, _ = _split_source_ref(source)
+    if not note_part:
+        return None
+
+    normalized = note_part.replace("\\", "/").lstrip("/")
+    candidate = (vault / normalized)
+    if candidate.suffix.lower() != ".md":
+        candidate = candidate.with_suffix(".md")
+
+    try:
+        candidate_resolved = candidate.expanduser().resolve()
+    except OSError:
+        candidate_resolved = candidate
+
+    if candidate_resolved.is_file() and candidate_resolved.is_relative_to(vault):
+        return candidate_resolved
+
+    index = _note_index_for_vault(str(vault))
+    rel_path = index.get(Path(note_part).stem.strip().lower())
+    if not rel_path:
+        return None
+
+    resolved = (vault / rel_path).resolve()
+    if not resolved.is_file() or not resolved.is_relative_to(vault):
+        return None
+    return resolved
+
+
 def _auth_response(user: UserRecord) -> AuthResponse:
     token = _create_access_token(user)
     return AuthResponse(
@@ -170,14 +267,56 @@ def auth_me(user: UserRecord = Depends(get_current_user)) -> dict[str, Any]:
 
 
 @app.post("/api/ask")
-def api_ask(payload: AskRequest, user: UserRecord = Depends(get_current_user)) -> dict[str, Any]:
+def api_ask(payload: AskRequest, user: UserRecord | None = Depends(get_optional_user)) -> dict[str, Any]:
     response = chat_service.ask(payload.question)
-    return {
+    result: dict[str, Any] = {
         "run_id": response.run_id,
         "answer": response.answer,
         "sources": response.sources,
-        "user": {"id": user.id, "email": user.email},
     }
+    if user is not None:
+        result["user"] = {"id": user.id, "email": user.email}
+    return result
+
+
+@app.get("/api/notes/content", response_class=HTMLResponse)
+def api_note_content(source: str) -> HTMLResponse:
+        note_path = _resolve_note_path_from_source(source)
+        if note_path is None:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Note not found")
+
+        note_part, heading, label = _split_source_ref(source)
+        try:
+                text = note_path.read_text(encoding="utf-8", errors="ignore")
+        except OSError as exc:
+                raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Cannot read note file") from exc
+
+        heading_html = f"<p><strong>Section:</strong> {html.escape(heading)}</p>" if heading else ""
+        page = f"""<!doctype html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{html.escape(label or note_part or note_path.stem)}</title>
+    <style>
+        body {{ font-family: Segoe UI, Tahoma, sans-serif; margin: 0; background: #0b0b0d; color: #e7ebf3; }}
+        .wrap {{ max-width: 1100px; margin: 28px auto; padding: 0 18px; }}
+        .meta {{ color: #b7c2d6; margin-bottom: 14px; }}
+        pre {{ white-space: pre-wrap; word-wrap: break-word; background: #121722; border: 1px solid #2f394c; border-radius: 12px; padding: 16px; line-height: 1.5; }}
+        h1 {{ margin: 0 0 10px 0; font-size: 1.5rem; }}
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <h1>{html.escape(label or note_part or note_path.stem)}</h1>
+        <p class="meta"><strong>Source:</strong> {html.escape(source)}</p>
+        {heading_html}
+        <pre>{html.escape(text)}</pre>
+    </div>
+</body>
+</html>
+"""
+        return HTMLResponse(page)
 
 
 @app.post("/api/team/generate")
@@ -271,23 +410,27 @@ def api_review_and_save_recipe(payload: RecipePersistRequest, user: UserRecord =
 
 
 @app.get("/api/recipes")
-def api_list_recipes(limit: int = 500, user: UserRecord = Depends(get_current_user)) -> dict[str, Any]:
+def api_list_recipes(limit: int = 500, user: UserRecord | None = Depends(get_optional_user)) -> dict[str, Any]:
     records = recipe_service.list_saved_recipes(limit=limit)
-    return {
+    result: dict[str, Any] = {
         "recipes": [asdict(record) for record in records],
-        "user": {"id": user.id, "email": user.email},
     }
+    if user is not None:
+        result["user"] = {"id": user.id, "email": user.email}
+    return result
 
 
 @app.get("/api/recipes/{recipe_id}")
-def api_get_recipe(recipe_id: int, user: UserRecord = Depends(get_current_user)) -> dict[str, Any]:
+def api_get_recipe(recipe_id: int, user: UserRecord | None = Depends(get_optional_user)) -> dict[str, Any]:
     record = recipe_service.get_saved_recipe(recipe_id)
     if record is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Recipe not found")
-    return {
+    result: dict[str, Any] = {
         "recipe": asdict(record),
-        "user": {"id": user.id, "email": user.email},
     }
+    if user is not None:
+        result["user"] = {"id": user.id, "email": user.email}
+    return result
 
 
 @app.post("/api/recipes/{recipe_id}/export/github-issue")

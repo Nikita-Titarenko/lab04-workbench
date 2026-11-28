@@ -52,6 +52,20 @@ label,
     color: var(--text);
 }
 
+[data-testid="stTextInputRootElement"] input:disabled,
+[data-testid="stTextAreaRootElement"] textarea:disabled,
+[data-testid="stNumberInputContainer"] input:disabled {
+    color: var(--text) !important;
+    -webkit-text-fill-color: var(--text) !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stTextInputRootElement"]:has(input:disabled),
+[data-testid="stTextAreaRootElement"]:has(textarea:disabled),
+[data-testid="stNumberInputContainer"]:has(input:disabled) {
+    opacity: 1 !important;
+}
+
 [data-testid="stTextInputRootElement"] input::placeholder,
 [data-testid="stTextAreaRootElement"] textarea::placeholder {
     color: #7f8896;
@@ -82,12 +96,7 @@ label,
 }
 
 .rb-icon-col .stDownloadButton > button {
-    min-height: 42px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: #1c1c21;
-    color: var(--text);
-    font-weight: 600;
+    width: 100%;
 }
 
 .rb-icon-col [data-testid="stFileUploaderDropzone"] {
@@ -115,11 +124,6 @@ label,
 
 .rb-icon-col [data-testid="stBaseButton-secondary"] {
     width: 100%;
-    min-height: 30px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: #1c1c21;
-    color: var(--text);
 }
 
 [data-testid="stStatusWidget"] {

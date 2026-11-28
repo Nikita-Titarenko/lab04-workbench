@@ -1014,6 +1014,46 @@
       "id": 203,
       "name": "панірувальні сухаря",
       "parentId": null
+    },
+    {
+      "id": 204,
+      "name": "лід",
+      "parentId": null
+    },
+    {
+      "id": 205,
+      "name": "салатний мікс",
+      "parentId": null
+    },
+    {
+      "id": 206,
+      "name": "сир з блакитною пліснявою",
+      "parentId": 1
+    },
+    {
+      "id": 207,
+      "name": "бальзамічний оцет",
+      "parentId": null
+    },
+    {
+      "id": 208,
+      "name": "листовий салат",
+      "parentId": null
+    },
+    {
+      "id": 209,
+      "name": "тунець консервований",
+      "parentId": null
+    },
+    {
+      "id": 210,
+      "name": "помідор черя",
+      "parentId": null
+    },
+    {
+      "id": 211,
+      "name": "тунець",
+      "parentId": null
     }
   ]
 }

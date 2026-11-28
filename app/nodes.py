@@ -75,6 +75,54 @@ def validate_input(ctx: Context, node_input) -> Event:
     return Event(route="ok", output=text)
 
 
+def validate_publish_input(ctx: Context, node_input) -> Event:
+    """Validates and prepares payload for publish-time AI review pipeline."""
+    text = as_text(node_input).strip()
+    ctx.state["iteration"] = 0
+    ctx.state["revision_notes"] = []
+    ctx.state["validation_errors"] = []
+
+    if not text:
+        return Event(route="reject", output="Порожній payload для publish review.")
+
+    try:
+        payload = json.loads(text)
+    except json.JSONDecodeError:
+        return Event(route="reject", output="Publish payload має бути валідним JSON.")
+
+    if not isinstance(payload, dict):
+        return Event(route="reject", output="Publish payload має бути JSON-об'єктом.")
+
+    draft = payload.get("recipe")
+    if not isinstance(draft, dict):
+        return Event(route="reject", output="Publish payload не містить об'єкт recipe.")
+
+    request = str(payload.get("request") or "").strip()
+    if not request:
+        request = "Виконайте перевірку та редакторську валідацію рецепта перед публікацією."
+
+    translations = payload.get("translations")
+    if isinstance(translations, dict):
+        ctx.state["translations"] = translations
+
+    ctx.state["request"] = request
+    ctx.state["draft"] = draft
+    return Event(route="ok", output=draft)
+
+
+def translation_gate(ctx: Context, node_input) -> Event:
+    """Routes to translator only when translations are absent."""
+    existing = ctx.state.get("translations")
+    has_translations = False
+
+    if isinstance(existing, dict):
+        recipes = existing.get("recipes")
+        has_translations = isinstance(recipes, list) and len(recipes) > 0
+
+    route = "skip" if has_translations else "translate"
+    return Event(route=route, output=node_input)
+
+
 def _normalize_step(step: str) -> str:
     step = str(step or "").strip()
     return _STEP_PREFIX.sub("", step).lower()

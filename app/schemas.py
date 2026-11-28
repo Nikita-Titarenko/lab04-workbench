@@ -68,6 +68,7 @@ class IngredientMatchResult(BaseModel):
 class TranslatedRecipe(BaseModel):
     language: str = Field(description="Language code from allowed list")
     title: str
+    description: str = Field(default="", description="Translated recipe description")
     ingredients: list[Ingredient]
     steps: list[str]
 

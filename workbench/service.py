@@ -57,6 +57,7 @@ class WorkbenchService:
         kb_search_fn: Callable[[str], str] | None = None,
         kb_agent: Any | None = None,
         team_agent: Any | None = None,
+        publish_review_agent: Any | None = None,
     ):
         self.model = model
         self.storage = storage
@@ -68,6 +69,11 @@ class WorkbenchService:
         self.kb_search_fn = kb_search_fn or self._default_kb_search(kb_tools)
         self.kb_agent = kb_agent if kb_agent is not None else self._build_default_kb_agent(model, kb_tools)
         self.team_agent = team_agent if team_agent is not None else self._build_default_team_agent(model)
+        self.publish_review_agent = (
+            publish_review_agent
+            if publish_review_agent is not None
+            else self._build_default_publish_review_agent(model)
+        )
 
     @staticmethod
     def _resolve_trace_dir() -> Path:
@@ -98,6 +104,71 @@ class WorkbenchService:
         from app.agent import build_workflow
 
         return build_workflow(model, kb_search=self.kb_search_fn)
+
+    def _build_default_publish_review_agent(self, model: Any) -> Any:
+        from app.agent import build_publish_workflow
+
+        return build_publish_workflow(model, kb_search=self.kb_search_fn)
+
+    @staticmethod
+    def _publish_request_from_recipe(recipe: dict[str, Any]) -> str:
+        title = str(recipe.get("title") or "").strip()
+        description = str(recipe.get("description") or "").strip()
+        return "\n".join(
+            part
+            for part in [
+                f"Назва рецепта: {title}" if title else "",
+                f"Опис: {description}" if description else "",
+                "Завдання: перевірити рецепт перед публікацією.",
+            ]
+            if part
+        ).strip()
+
+    def _review_recipe_with_pipeline(
+        self,
+        *,
+        recipe: dict[str, Any],
+        report_json: dict[str, Any] | None,
+    ) -> tuple[RecipeReviewResult, dict[str, Any]]:
+        translations = None
+        if isinstance(report_json, dict):
+            value = report_json.get("translations")
+            if isinstance(value, dict):
+                translations = value
+
+        payload = {
+            "request": self._publish_request_from_recipe(recipe),
+            "recipe": recipe,
+            "translations": translations,
+        }
+        result = self.runner_fn(self.publish_review_agent, json.dumps(payload, ensure_ascii=False), None)
+        state = result.state or {}
+        pipeline_report = dict(state.get("report_json") or {})
+
+        decision = pipeline_report.get("decision_raw") if isinstance(pipeline_report.get("decision_raw"), dict) else {}
+        quality = pipeline_report.get("quality_report") if isinstance(pipeline_report.get("quality_report"), dict) else {}
+
+        issues_raw = quality.get("issues") if isinstance(quality, dict) else []
+        issues: list[str] = []
+        if isinstance(issues_raw, list):
+            for issue in issues_raw:
+                if not isinstance(issue, dict):
+                    continue
+                message = str(issue.get("message") or "").strip()
+                severity = str(issue.get("severity") or "").strip()
+                category = str(issue.get("category") or "").strip()
+                if message:
+                    issues.append(f"[{category}/{severity}] {message}" if severity or category else message)
+
+        approved = bool(decision.get("approved")) and str(decision.get("route") or "").strip().lower() == "done"
+        reviewed_recipe = pipeline_report.get("draft") if isinstance(pipeline_report.get("draft"), dict) else recipe
+        review = RecipeReviewResult(
+            recipe=reviewed_recipe,
+            issues=issues,
+            auto_fixed=(reviewed_recipe != recipe),
+            review_status="ready" if approved and not issues else "needs_user_fix",
+        )
+        return review, pipeline_report
 
     def ask(self, question: str) -> AskResult:
         if self.kb_agent is None:
@@ -252,7 +323,20 @@ class WorkbenchService:
         created_by_user_id: int | None = None,
         report_json: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        review = self._review_recipe(recipe)
+        try:
+            review, pipeline_report = self._review_recipe_with_pipeline(
+                recipe=recipe,
+                report_json=report_json,
+            )
+        except Exception as exc:
+            review = RecipeReviewResult(
+                recipe=recipe,
+                issues=[f"AI validation failed: {exc}"],
+                auto_fixed=False,
+                review_status="needs_user_fix",
+            )
+            pipeline_report = {}
+
         if review.issues:
             return {
                 "saved": False,
@@ -260,11 +344,17 @@ class WorkbenchService:
                 "message": "Рецепт потребує виправлень перед збереженням.",
             }
 
+        merged_report_json: dict[str, Any] = dict(report_json or {})
+        if pipeline_report:
+            merged_report_json["publish_validation"] = pipeline_report
+            if "translations" not in merged_report_json and pipeline_report.get("translations") is not None:
+                merged_report_json["translations"] = pipeline_report.get("translations")
+
         recipe_id = self._save_reviewed_recipe_to_db(
             reviewed_recipe=review.recipe,
             source_run_id=source_run_id,
             created_by_user_id=created_by_user_id,
-            report_json=report_json,
+            report_json=merged_report_json or report_json,
         )
         return {
             "saved": True,

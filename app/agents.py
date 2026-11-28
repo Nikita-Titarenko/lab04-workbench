@@ -97,8 +97,9 @@ Do not rewrite recipe text.
         instruction=f"""
 Translate recipe {{{{draft}}}} into language codes from this fixed list only:
 {', '.join(ALLOWED_TRANSLATION_LANGUAGES)}.
-Return a list where each item has language, translated title, translated ingredient objects,
-and translated steps. Ingredient objects must keep fields id, name, quantity, unit, type, parent_id.
+Return a list where each item has language, translated title, translated description,
+translated ingredient objects, and translated steps.
+Ingredient objects must keep fields id, name, quantity, unit, type, parent_id.
 Keep id, quantity, unit, type, parent_id unchanged; translate only text fields where appropriate.
 """,
         output_schema=TranslationResult,

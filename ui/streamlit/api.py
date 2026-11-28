@@ -118,7 +118,7 @@ class ApiService:
         return self._request("GET", "/auth/me", auth=True)
 
     def ask(self, question: str) -> AskResult:
-        data = self._request("POST", "/api/ask", payload={"question": question}, auth=True)
+        data = self._request("POST", "/api/ask", payload={"question": question}, auth=False)
         return AskResult(
             run_id=str(data.get("run_id") or ""),
             answer=str(data.get("answer") or ""),
@@ -240,12 +240,12 @@ class ApiService:
         return {"runs": runs, "metrics": dict(data.get("metrics") or {})}
 
     def list_saved_recipes(self, limit: int = 500) -> list[RecipeRecord]:
-        data = self._request("GET", "/api/recipes", params={"limit": limit}, auth=True)
+        data = self._request("GET", "/api/recipes", params={"limit": limit}, auth=False)
         return [RecipeRecord(**row) for row in (data.get("recipes") or [])]
 
     def get_saved_recipe(self, recipe_id: int) -> RecipeRecord | None:
         try:
-            data = self._request("GET", f"/api/recipes/{int(recipe_id)}", auth=True)
+            data = self._request("GET", f"/api/recipes/{int(recipe_id)}", auth=False)
         except ValueError as exc:
             if "Recipe not found" in str(exc):
                 return None

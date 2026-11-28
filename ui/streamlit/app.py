@@ -5,8 +5,10 @@ from __future__ import annotations
 import json
 import os
 import re
+from datetime import datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 import pandas as pd
 import streamlit as st
@@ -45,6 +47,8 @@ def _ensure_state() -> None:
     st.session_state.setdefault("last_generation_events", [])
     st.session_state.setdefault("rb_form_language", "uk")
     st.session_state.setdefault("run_ratings", {})
+    st.session_state.setdefault("last_saved_recipe_id", None)
+    st.session_state.setdefault("recipe_view_initialized_id", None)
 
 
 def _set_page(page: str) -> None:
@@ -61,8 +65,119 @@ def _is_authenticated() -> bool:
     return isinstance(user, dict) and bool(user.get("email"))
 
 
+def _redirect_to_login_if_unauthorized(exc: Exception, *, notice: str = "Потрібна авторизація для цієї дії.") -> bool:
+    message = str(exc).strip().lower()
+    unauthorized_markers = [
+        "відсутній токен авторизації",
+        "missing authorization",
+        "invalid authorization",
+        "invalid token",
+        "user not found",
+        "http 401",
+    ]
+    if not any(marker in message for marker in unauthorized_markers):
+        return False
+
+    st.session_state["auth_user"] = None
+    st.session_state["auth_token"] = ""
+    st.session_state["clear_local_storage_token"] = True
+    st.session_state["auth_notice"] = notice
+    _set_page("Логін")
+    st.rerun()
+    return True
+
+
 def _render_local_storage_js(script: str) -> None:
     components.html(f"<script>{script}</script>", height=0, width=0)
+
+
+def _format_simple_date(value: str) -> str:
+    raw = str(value or "").strip()
+    if not raw:
+        return "-"
+    try:
+        return datetime.fromisoformat(raw.replace("Z", "+00:00")).strftime("%d.%m.%Y")
+    except ValueError:
+        return raw[:10]
+
+
+def _resolve_source_to_web_note_url(source: str) -> tuple[str, str] | None:
+    raw = str(source or "").strip()
+    if not raw:
+        return None
+
+    if raw.startswith("[[") and raw.endswith("]]"):
+        raw = raw[2:-2].strip()
+
+    if "|" in raw:
+        target, alias = raw.split("|", 1)
+        label = alias.strip() or target.strip()
+    else:
+        target = raw
+        label = raw
+
+    note_part = target.split("#", 1)[0].strip()
+    if not note_part:
+        return None
+
+    url = f"{API_BASE_URL.rstrip('/')}/api/notes/content?source={quote(target.strip(), safe='')}"
+    return label, url
+
+
+def _linkify_answer_wikilinks(answer_text: str) -> str:
+    text = str(answer_text or "")
+
+    def repl(match: re.Match[str]) -> str:
+        source = match.group(1)
+        resolved = _resolve_source_to_web_note_url(source)
+        if not resolved:
+            return match.group(0)
+        label, uri = resolved
+        return f"[{label}]({uri})"
+
+    return re.sub(r"\[\[([^\]]+)\]\]", repl, text)
+
+
+def _render_source_links(sources: list[str]) -> None:
+    if not sources:
+        return
+
+    links: list[str] = []
+    fallback: list[str] = []
+    seen = set()
+    for src in sources:
+        resolved = _resolve_source_to_web_note_url(str(src))
+        if resolved:
+            label, uri = resolved
+            item = f"[{label}]({uri})"
+        else:
+            item = str(src)
+        if item in seen:
+            continue
+        seen.add(item)
+        if resolved:
+            links.append(item)
+        else:
+            fallback.append(item)
+
+    merged = links + fallback
+    if merged:
+        st.markdown("**Джерела:** " + ", ".join(merged))
+
+
+def _export_recipe_to_issue(service: ApiService, recipe_id: int) -> None:
+    try:
+        export_result = service.export_recipe_to_github_issue(recipe_id)
+        issue_url = str(export_result.get("issue_url") or "").strip()
+        issue_number = export_result.get("issue_number")
+        if issue_url:
+            st.success(f"Створено Issue #{issue_number}: {issue_url}")
+        else:
+            st.success("Рецепт експортовано в GitHub Issue.")
+    except Exception as exc:
+        if _redirect_to_login_if_unauthorized(exc):
+            return
+        st.error(f"Не вдалося експортувати рецепт: {exc}")
 
 
 def _persist_token_to_local_storage(token: str) -> None:
@@ -115,29 +230,7 @@ def _restore_auth_from_local_storage(service: ApiService) -> None:
 
 
 def _render_header() -> None:
-    if _is_authenticated():
-        c1, c2 = st.columns([17, 1.4])
-        with c1:
-            st.title("Sizzle")
-        with c2:
-            if st.button("Вийти", use_container_width=True):
-                st.session_state["auth_user"] = None
-                st.session_state["auth_token"] = ""
-                st.session_state["clear_local_storage_token"] = True
-                _set_page("Логін")
-                st.rerun()
-    else:
-        c1, c2, c3 = st.columns([16.5, 1.3, 1.7])
-        with c1:
-            st.title("Sizzle")
-        with c2:
-            if st.button("Логін", use_container_width=True):
-                _set_page("Логін")
-                st.rerun()
-        with c3:
-            if st.button("Реєстрація", use_container_width=True):
-                _set_page("Реєстрація")
-                st.rerun()
+    st.title("Sizzle")
 
     user = st.session_state.get("auth_user")
     if isinstance(user, dict) and user.get("email"):
@@ -167,6 +260,8 @@ def _render_run_rating_controls(
             ratings[run_key] = 1
             current = 1
         except Exception as exc:
+            if _redirect_to_login_if_unauthorized(exc):
+                return current
             st.error(f"Не вдалося зберегти оцінку: {exc}")
 
     if dislike_col.button("👎", key=f"{key_prefix}_dislike", use_container_width=True, type="primary" if current == 0 else "secondary"):
@@ -175,6 +270,8 @@ def _render_run_rating_controls(
             ratings[run_key] = 0
             current = 0
         except Exception as exc:
+            if _redirect_to_login_if_unauthorized(exc):
+                return current
             st.error(f"Не вдалося зберегти оцінку: {exc}")
 
     if current == 1:
@@ -193,7 +290,6 @@ def tab_login(service: ApiService) -> None:
         st.session_state["auth_notice"] = ""
 
     with st.form("login_form"):
-        st.text_input("Ім'я", key="login_name", placeholder="Ім'я")
         email = st.text_input("Пошта", key="login_email", placeholder="name@example.com")
         password = st.text_input("Пароль", type="password", key="login_password")
         submit = st.form_submit_button("Увійти")
@@ -449,8 +545,17 @@ def _apply_recipe_markdown_to_form(markdown_text: str) -> None:
 
 def _apply_draft_to_form(draft: dict[str, Any]) -> None:
     st.session_state["rb_title"] = str(draft.get("title") or "")
-    st.session_state["rb_brief"] = str(draft.get("description") or "")
-    st.session_state["rb_cooking_time"] = max(1, int(draft.get("cooking_time_minutes") or 1))
+
+    description = str(draft.get("description") or "").strip()
+    if description:
+        st.session_state["rb_brief"] = description
+
+    current_time = max(1, int(st.session_state.get("rb_cooking_time") or 30))
+    cooking_time = draft.get("cooking_time_minutes")
+    if isinstance(cooking_time, (int, float)) and int(cooking_time) > 0:
+        st.session_state["rb_cooking_time"] = int(cooking_time)
+    else:
+        st.session_state["rb_cooking_time"] = current_time
 
     ingredient_lines: list[str] = []
     for item in draft.get("ingredients") or []:
@@ -473,7 +578,15 @@ def _apply_draft_to_form(draft: dict[str, Any]) -> None:
 
 def _apply_translation_to_form(translation: dict[str, Any]) -> None:
     st.session_state["rb_title"] = str(translation.get("title") or "")
-    st.session_state["rb_brief"] = str(translation.get("description") or "")
+
+    # Most translation payloads don't include description/time, so keep current values.
+    description = str(translation.get("description") or "").strip()
+    if description:
+        st.session_state["rb_brief"] = description
+
+    cooking_time = translation.get("cooking_time_minutes")
+    if isinstance(cooking_time, (int, float)) and int(cooking_time) > 0:
+        st.session_state["rb_cooking_time"] = int(cooking_time)
 
     ingredient_lines: list[str] = []
     for item in translation.get("ingredients") or []:
@@ -554,9 +667,12 @@ def tab_kb(service: ApiService) -> None:
 
     for idx, msg in enumerate(st.session_state["chat_messages"]):
         with st.chat_message(msg["role"]):
-            st.markdown(msg["text"])
+            if msg.get("role") == "assistant":
+                st.markdown(_linkify_answer_wikilinks(str(msg.get("text") or "")))
+            else:
+                st.markdown(msg["text"])
             if msg.get("sources"):
-                st.caption("Джерела: " + ", ".join(msg["sources"]))
+                _render_source_links([str(item) for item in msg["sources"]])
             if msg.get("role") == "assistant":
                 run_id = str(msg.get("run_id") or "").strip()
                 if run_id:
@@ -580,9 +696,9 @@ def tab_kb(service: ApiService) -> None:
     with st.chat_message("assistant"):
         try:
             response = service.ask(prompt)
-            st.markdown(response.answer or "Відповідь порожня.")
+            st.markdown(_linkify_answer_wikilinks(response.answer or "Відповідь порожня."))
             if response.sources:
-                st.caption("Джерела: " + ", ".join(response.sources))
+                _render_source_links(response.sources)
             selected = _render_run_rating_controls(
                 service,
                 run_id=response.run_id,
@@ -609,6 +725,10 @@ def tab_team(
     show_basil: bool = True,
     show_actions: bool = True,
     header_text: str | None = "Створення рецепту",
+    show_github_export: bool = False,
+    github_recipe_id: int | None = None,
+    github_button_key: str = "rb_export_issue",
+    report_json_override: dict[str, Any] | None = None,
 ) -> None:
     if not read_only:
         pending_draft = st.session_state.pop("rb_pending_draft", None)
@@ -631,27 +751,54 @@ def tab_team(
     )
     header_export_filename = (header_title or "recipe").strip().replace(" ", "_") + ".md"
 
-    if read_only:
+    effective_github_recipe_id = github_recipe_id
+    if effective_github_recipe_id is None:
+        value = st.session_state.get("last_saved_recipe_id")
+        if isinstance(value, int):
+            effective_github_recipe_id = value
+
+    header_cols_spec = [8, 1]
+    if show_github_export:
+        header_cols_spec.append(1)
+    if not read_only:
+        header_cols_spec.append(1)
+    header_cols = st.columns(header_cols_spec)
+
+    with header_cols[0]:
         if header_text:
             st.subheader(header_text)
-    else:
-        title_col, export_icon_col, import_icon_col = st.columns([8, 1, 1])
-        with title_col:
-            if header_text:
-                st.subheader(header_text)
-        with export_icon_col:
+
+    with header_cols[1]:
+        st.markdown('<div class="rb-icon-col">', unsafe_allow_html=True)
+        st.download_button(
+            "Експорт .md",
+            data=header_markdown_export.encode("utf-8"),
+            file_name=header_export_filename,
+            mime="text/markdown",
+            use_container_width=True,
+            help="Експортувати .md",
+            key="rb_export_md_icon_read" if read_only else "rb_export_md_icon",
+        )
+        st.markdown("</div>", unsafe_allow_html=True)
+
+    next_col_idx = 2
+    if show_github_export:
+        with header_cols[next_col_idx]:
             st.markdown('<div class="rb-icon-col">', unsafe_allow_html=True)
-            st.download_button(
-                "Експорт .md",
-                data=header_markdown_export.encode("utf-8"),
-                file_name=header_export_filename,
-                mime="text/markdown",
+            clicked = st.button(
+                "Експорт у GitHub Issue",
+                key=github_button_key,
                 use_container_width=True,
-                help="Експортувати .md",
-                key="rb_export_md_icon",
+                type="secondary",
+                disabled=effective_github_recipe_id is None,
             )
             st.markdown("</div>", unsafe_allow_html=True)
-        with import_icon_col:
+            if clicked and effective_github_recipe_id is not None:
+                _export_recipe_to_issue(service, int(effective_github_recipe_id))
+        next_col_idx += 1
+
+    if not read_only:
+        with header_cols[next_col_idx]:
             st.markdown('<div class="rb-icon-col">', unsafe_allow_html=True)
             uploaded_md = st.file_uploader(
                 "Імпортувати .md",
@@ -673,13 +820,20 @@ def tab_team(
 
         st.caption(f"Ліміт запусків у сесії: {MAX_TEAM_RUNS}")
 
-    last_team = st.session_state.get("last_team") or {}
-    report_json = last_team.get("report_json") if isinstance(last_team, dict) else None
+    if isinstance(report_json_override, dict):
+        report_json = report_json_override
+    else:
+        last_team = st.session_state.get("last_team") or {}
+        report_json = last_team.get("report_json") if isinstance(last_team, dict) else None
     translations: list[dict[str, Any]] = []
     if isinstance(report_json, dict):
-        value = (report_json.get("translations") or {}).get("recipes") or []
-        if isinstance(value, list):
-            translations = [item for item in value if isinstance(item, dict)]
+        raw_translations = report_json.get("translations")
+        if isinstance(raw_translations, dict):
+            value = raw_translations.get("recipes") or []
+            if isinstance(value, list):
+                translations = [item for item in value if isinstance(item, dict)]
+        elif isinstance(raw_translations, list):
+            translations = [item for item in raw_translations if isinstance(item, dict)]
 
     language_payloads: dict[str, dict[str, Any]] = {}
     draft_payload = (report_json or {}).get("draft") if isinstance(report_json, dict) else None
@@ -687,6 +841,7 @@ def tab_team(
         language_payloads["uk"] = {
             "title": draft_payload.get("title"),
             "description": draft_payload.get("description"),
+            "cooking_time_minutes": draft_payload.get("cooking_time_minutes"),
             "ingredients": draft_payload.get("ingredients") or [],
             "steps": draft_payload.get("steps") or [],
         }
@@ -844,6 +999,8 @@ def tab_team(
                     status.update(label="Чернетку не знайдено", state="error")
                     st.warning("ШІ не повернув draft рецепта. Спробуйте уточнити запит.")
             except Exception as exc:
+                if _redirect_to_login_if_unauthorized(exc):
+                    return
                 status.update(label="Помилка", state="error")
                 st.error(f"Помилка запуску: {exc}")
 
@@ -952,6 +1109,12 @@ def tab_team(
                 else:
                     push_publish_step("Збереження в SQLite")
                     if save_result.get("saved"):
+                        recipe_id_value = save_result.get("recipe_id")
+                        if recipe_id_value is not None:
+                            try:
+                                st.session_state["last_saved_recipe_id"] = int(recipe_id_value)
+                            except (TypeError, ValueError):
+                                pass
                         publish_step += 1
                         status.write(f"{publish_step}. Публікацію завершено успішно")
                         status.update(label="Рецепт збережено в SQLite", state="complete")
@@ -960,6 +1123,8 @@ def tab_team(
                         status.update(label="Перевірка рецепта: помилка збереження", state="error")
                         st.warning(str(save_result.get("message") or "Не вдалося зберегти рецепт."))
             except Exception as exc:
+                if _redirect_to_login_if_unauthorized(exc):
+                    return
                 status.update(label="Помилка", state="error")
                 st.error(f"Помилка запуску: {exc}")
 
@@ -1000,12 +1165,20 @@ def tab_save_note(service: ApiService) -> None:
             st.session_state["last_save"] = saved
             st.success(f"Збережено: {saved['note_path']}")
         except Exception as exc:
+            if _redirect_to_login_if_unauthorized(exc):
+                return
             st.error(f"Не вдалося зберегти: {exc}")
 
 
 def tab_history(service: ApiService) -> None:
     st.subheader("Історія і метрики")
-    history = service.history(limit=200)
+    try:
+        history = service.history(limit=200)
+    except Exception as exc:
+        if _redirect_to_login_if_unauthorized(exc):
+            return
+        st.error(f"Не вдалося завантажити історію: {exc}")
+        return
     metrics = history["metrics"]
 
     c1, c2, c3 = st.columns(3)
@@ -1069,7 +1242,7 @@ def tab_recipes(service: ApiService) -> None:
         )
         meta_col, action_col = st.columns([4, 1])
         with meta_col:
-            st.write(f"Створено: {record.created}")
+            st.write(f"Створено: {_format_simple_date(record.created)}")
         with action_col:
             if st.button("Переглянути", key=f"open_recipe_{record.id}", use_container_width=True):
                 st.session_state["selected_recipe_id"] = int(record.id)
@@ -1095,21 +1268,9 @@ def tab_recipe_view(service: ApiService) -> None:
             st.rerun()
         return
 
-    top_left, top_mid, top_right = st.columns([4.2, 1.8, 1])
+    top_left, top_right = st.columns([6, 1])
     with top_left:
         st.subheader(f"Рецепт #{selected.id}: {selected.title}")
-    with top_mid:
-        if st.button("Експорт у GitHub Issue", use_container_width=True, key=f"export_recipe_{selected.id}"):
-            try:
-                export_result = service.export_recipe_to_github_issue(selected.id)
-                issue_url = str(export_result.get("issue_url") or "").strip()
-                issue_number = export_result.get("issue_number")
-                if issue_url:
-                    st.success(f"Створено Issue #{issue_number}: {issue_url}")
-                else:
-                    st.success("Рецепт експортовано в GitHub Issue.")
-            except Exception as exc:
-                st.error(f"Не вдалося експортувати рецепт: {exc}")
     with top_right:
         if st.button("Назад", use_container_width=True):
             _set_page("Рецепти")
@@ -1120,16 +1281,23 @@ def tab_recipe_view(service: ApiService) -> None:
         f"Статус: {selected.review_status}"
     )
 
-    description = str((selected.report_json or {}).get("draft", {}).get("description") or "").strip()
-    _apply_draft_to_form(
-        {
-            "title": selected.title,
-            "description": description,
-            "cooking_time_minutes": selected.cooking_time_minutes,
-            "ingredients": selected.ingredients,
-            "steps": selected.steps,
-        }
-    )
+    view_draft = {
+        "title": selected.title,
+        "description": str((selected.report_json or {}).get("draft", {}).get("description") or "").strip(),
+        "cooking_time_minutes": selected.cooking_time_minutes,
+        "ingredients": selected.ingredients,
+        "steps": selected.steps,
+    }
+
+    view_report_json = dict(selected.report_json or {})
+    view_report_json["draft"] = view_draft
+    view_report_json["translations"] = {"recipes": list(selected.translations or [])}
+
+    initialized_id = st.session_state.get("recipe_view_initialized_id")
+    if initialized_id != selected.id:
+        _apply_draft_to_form(view_draft)
+        st.session_state["rb_form_language"] = "uk"
+        st.session_state["recipe_view_initialized_id"] = selected.id
 
     tab_team(
         service,
@@ -1137,6 +1305,10 @@ def tab_recipe_view(service: ApiService) -> None:
         show_basil=False,
         show_actions=False,
         header_text=None,
+        show_github_export=True,
+        github_recipe_id=selected.id,
+        github_button_key=f"rb_export_issue_view_{selected.id}",
+        report_json_override=view_report_json,
     )
 
 
@@ -1164,14 +1336,8 @@ def main() -> None:
 
     current_page = str(st.session_state.get("current_page") or "База знань")
 
-    if current_page == "Логін":
-        tab_login(service)
-        return
-    if current_page == "Реєстрація":
-        tab_register(service)
-        return
-
-    pages = list(main_pages)
+    auth_pages = ["Вийти"] if _is_authenticated() else ["Логін", "Реєстрація"]
+    pages = list(main_pages) + auth_pages
     if current_page == "Перегляд рецепту":
         pages.append("Перегляд рецепту")
 
@@ -1188,7 +1354,14 @@ def main() -> None:
             use_container_width=True,
             type=button_type,
         ):
-            _set_page(page_name)
+            if page_name == "Вийти":
+                st.session_state["auth_user"] = None
+                st.session_state["auth_token"] = ""
+                st.session_state["clear_local_storage_token"] = True
+                st.session_state["auth_notice"] = "Ви вийшли із системи."
+                _set_page("Логін")
+            else:
+                _set_page(page_name)
             st.rerun()
 
     if current_page == "Створення рецепту (команда агентів)" and not _is_authenticated():
@@ -1206,8 +1379,12 @@ def main() -> None:
 
     if current_page == "База знань":
         tab_kb(service)
+    elif current_page == "Логін":
+        tab_login(service)
+    elif current_page == "Реєстрація":
+        tab_register(service)
     elif current_page == "Створення рецепту (команда агентів)":
-        tab_team(service)
+        tab_team(service, show_github_export=True)
     elif current_page == "Збереження факту":
         tab_save_note(service)
     elif current_page == "Рецепти":
