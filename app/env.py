@@ -77,14 +77,12 @@ def load_env_file(dotenv_path: Path | None = None) -> None:
     """
 
     path = dotenv_path or Path(__file__).resolve().parents[1] / ".env"
-    if not path.exists() or not path.is_file():
-        return
-
-    for line in path.read_text(encoding="utf-8").splitlines():
-        parsed = _parse_env_line(line)
-        if parsed is None:
-            continue
-        key, value = parsed
-        os.environ.setdefault(key, value)
+    if path.exists() and path.is_file():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            parsed = _parse_env_line(line)
+            if parsed is None:
+                continue
+            key, value = parsed
+            os.environ.setdefault(key, value)
 
     _configure_google_credentials_from_env()
