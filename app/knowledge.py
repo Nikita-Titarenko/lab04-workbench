@@ -22,12 +22,18 @@ NOT_FOUND = "NOT_FOUND"
 
 
 def _chroma_path() -> Path:
-    raw = os.getenv("CHROMA_PATH", "./chroma_data").strip()
+    raw = (
+        os.getenv("KB_CHAT_CHROMA_PATH", "").strip()
+        or os.getenv("CHROMA_PATH", "./chroma_data/chat").strip()
+    )
     return Path(raw).expanduser().resolve()
 
 
 def _collection_name() -> str:
-    return os.getenv("KB_COLLECTION", "obsidian_kb").strip() or "obsidian_kb"
+    return (
+        os.getenv("KB_CHAT_COLLECTION", "").strip()
+        or "sizzle_chat_kb"
+    )
 
 
 def _max_distance() -> float:

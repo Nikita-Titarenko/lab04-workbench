@@ -603,14 +603,14 @@ def build_service_from_env_overrides(
     kb_tools = None
     previous_env = {
         "KB_CHAT_VAULT": os.getenv("KB_CHAT_VAULT"),
-        "KB_COLLECTION": os.getenv("KB_COLLECTION"),
+        "KB_CHAT_COLLECTION": os.getenv("KB_CHAT_COLLECTION"),
         "CHROMA_PATH": os.getenv("CHROMA_PATH"),
     }
 
     if kb_vault_override:
         os.environ["KB_CHAT_VAULT"] = kb_vault_override
     if kb_collection_override:
-        os.environ["KB_COLLECTION"] = kb_collection_override
+        os.environ["KB_CHAT_COLLECTION"] = kb_collection_override
     if chroma_path_override:
         os.environ["CHROMA_PATH"] = chroma_path_override
 

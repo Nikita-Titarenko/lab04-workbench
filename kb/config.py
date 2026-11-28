@@ -28,8 +28,14 @@ def load_config() -> KBConfig:
         raise RuntimeError(f"Сховище не знайдено: {vault}")
     return KBConfig(
         vault_path=vault,
-        chroma_path=Path(os.getenv("CHROMA_PATH", "./chroma_data")).expanduser().resolve(),
-        collection=os.getenv("KB_COLLECTION", "obsidian_kb"),
+        chroma_path=Path(
+            os.getenv("KB_CHAT_CHROMA_PATH", "").strip()
+            or os.getenv("CHROMA_PATH", "./chroma_data/chat").strip()
+        ).expanduser().resolve(),
+        collection=(
+            os.getenv("KB_CHAT_COLLECTION", "").strip()
+            or "sizzle_chat_kb"
+        ),
         embed_model=os.getenv("EMBED_MODEL", "gemini-embedding-001"),
         embed_dim=int(os.getenv("EMBED_DIM", "768")),
         chunk_chars=int(os.getenv("KB_CHUNK_CHARS", "400")),
